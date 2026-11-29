@@ -1,9 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+import 'package:pointer_interceptor/pointer_interceptor.dart';
+
 import '../services/progress_service.dart';
-import '../services/localization_service.dart';
 import '../theme/app_theme.dart';
 import 'device_3d_viewer_screen.dart';
+
+// Conditional import for Web iFrame
+import 'webview_stub.dart' if (dart.library.html) 'webview_web.dart' as platform_web;
 
 class PcAssemblySimulationScreen extends StatefulWidget {
   const PcAssemblySimulationScreen({super.key});
@@ -22,7 +28,7 @@ class _PcAssemblySimulationScreenState extends State<PcAssemblySimulationScreen>
       'title': 'Pemasangan CPU Processor',
       'component': 'CPU Processor (Intel / AMD)',
       'subtitle': 'Langkah 1: Memasang Processor ke Socket Motherboard',
-      'desc': 'Buka tuas pengunci socket CPU pada Motherboard. Posisikan CPU searah dengan tanda segitiga emas di sudut socket, lalu pasang dengan lembut tanpa ditekan paksa.',
+      'desc': 'Buka tuas pengunci socket CPU pada Motherboard. Posisikan CPU mental searah dengan tanda segitiga emas di sudut socket, lalu tempatkan dengan lembut tanpa ditekan paksa.',
       'k3': '💡 K3LH: Gunakan gelang antistatis (anti-static wrist strap) agar arus statis dari tubuh tidak merusak PIN sensitif pada CPU.',
       '3d_url': 'https://sketchfab.com/models/2e11c4583ebe4fc98c073fd8a2690a06/embed',
       'icon': Icons.memory_rounded,
@@ -152,9 +158,9 @@ class _PcAssemblySimulationScreenState extends State<PcAssemblySimulationScreen>
       body: SafeArea(
         child: Column(
           children: [
-            // Header Progres Bar
+            // Progres Bar
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
               color: isDark ? const Color(0xFF2E241E) : AppTheme.brownTint,
               child: Column(
                 children: [
@@ -171,12 +177,12 @@ class _PcAssemblySimulationScreenState extends State<PcAssemblySimulationScreen>
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(10),
                     child: LinearProgressIndicator(
                       value: progress,
-                      minHeight: 8,
+                      minHeight: 7,
                       backgroundColor: Colors.grey.shade300,
                       valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primaryBrown),
                     ),
@@ -187,14 +193,14 @@ class _PcAssemblySimulationScreenState extends State<PcAssemblySimulationScreen>
 
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (_isAssemblyDone)
                       _buildSuccessCard(isDark)
                     else ...[
-                      // Title & Component Info
+                      // Component Header Badge
                       Row(
                         children: [
                           Container(
@@ -203,7 +209,7 @@ class _PcAssemblySimulationScreenState extends State<PcAssemblySimulationScreen>
                               color: AppTheme.primaryBrown,
                               borderRadius: BorderRadius.circular(14),
                             ),
-                            child: Icon(stepData['icon'] as IconData, color: Colors.white, size: 26),
+                            child: Icon(stepData['icon'] as IconData, color: Colors.white, size: 24),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -213,7 +219,7 @@ class _PcAssemblySimulationScreenState extends State<PcAssemblySimulationScreen>
                                 Text(
                                   stepData['title'] as String,
                                   style: TextStyle(
-                                    fontSize: 18,
+                                    fontSize: 17,
                                     fontWeight: FontWeight.bold,
                                     color: isDark ? Colors.white : AppTheme.textDark,
                                   ),
@@ -228,54 +234,98 @@ class _PcAssemblySimulationScreenState extends State<PcAssemblySimulationScreen>
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 14),
 
-                      // Card 3D Viewer Container
+                      // Clean 3D Embed Viewport (Height 300px)
                       Container(
-                        height: 280,
+                        height: 300,
                         width: double.infinity,
                         decoration: BoxDecoration(
-                          color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+                          color: isDark ? const Color(0xFF1E1E1E) : const Color(0xFF2B2522),
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: AppTheme.primaryBrown.withValues(alpha: 0.3)),
+                          border: Border.all(color: AppTheme.primaryBrown.withValues(alpha: 0.35), width: 1.5),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.08),
-                              blurRadius: 14,
-                              offset: const Offset(0, 4),
+                              color: Colors.black.withValues(alpha: 0.12),
+                              blurRadius: 16,
+                              offset: const Offset(0, 6),
                             ),
                           ],
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(18),
                           child: Stack(
                             children: [
-                              // 3D Model Web View
-                              Device3DViewerScreen(
-                                deviceName: stepData['title'] as String,
-                                embedUrl: stepData['3d_url'] as String,
+                              // Pure 3D Canvas without overlay UI
+                              Positioned.fill(
+                                child: Device3DEmbedWidget(
+                                  key: ValueKey('3d-${stepData['3d_url']}-$currentStep'),
+                                  embedUrl: stepData['3d_url'] as String,
+                                ),
                               ),
 
-                              // Badge 3D Interactive Helper
+                              // Top Right Floating Helper Tag
                               Positioned(
-                                top: 12,
-                                right: 12,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                  decoration: BoxDecoration(
-                                    color: Colors.black.withValues(alpha: 0.65),
-                                    borderRadius: BorderRadius.circular(12),
+                                top: 10,
+                                right: 10,
+                                child: PointerInterceptor(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withValues(alpha: 0.70),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: const Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(Icons.screen_rotation_rounded, color: Colors.white, size: 14),
+                                        SizedBox(width: 6),
+                                        Text(
+                                          '3D Rotasi 360°',
+                                          style: TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                  child: const Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(Icons.screen_rotation_rounded, color: Colors.white, size: 14),
-                                      SizedBox(width: 6),
-                                      Text(
-                                        '3D Rotasi 360°',
-                                        style: TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+
+                              // Bottom Right Fullscreen Expand Button
+                              Positioned(
+                                bottom: 10,
+                                right: 10,
+                                child: PointerInterceptor(
+                                  child: InkWell(
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => Device3DViewerScreen(
+                                            deviceName: stepData['title'] as String,
+                                            embedUrl: stepData['3d_url'] as String,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                      decoration: BoxDecoration(
+                                        color: AppTheme.primaryBrown.withValues(alpha: 0.90),
+                                        borderRadius: BorderRadius.circular(12),
                                       ),
-                                    ],
+                                      child: const Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(Icons.fullscreen_rounded, color: Colors.white, size: 16),
+                                          SizedBox(width: 4),
+                                          Text(
+                                            'Layar Penuh',
+                                            style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -283,9 +333,9 @@ class _PcAssemblySimulationScreenState extends State<PcAssemblySimulationScreen>
                           ),
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 14),
 
-                      // Instruksi Langkah
+                      // Instruksi Langkah & K3LH
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(16),
@@ -348,9 +398,9 @@ class _PcAssemblySimulationScreenState extends State<PcAssemblySimulationScreen>
               ),
             ),
 
-            // Bottom Navigation Actions
+            // Bottom Navigation Action Bar
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: Theme.of(context).cardColor,
                 boxShadow: [
@@ -363,7 +413,7 @@ class _PcAssemblySimulationScreenState extends State<PcAssemblySimulationScreen>
               ),
               child: Row(
                 children: [
-                  if (_currentStep > 0 && !_isAssemblyDone)
+                  if (_currentStep > 0 && !_isAssemblyDone) ...[
                     Expanded(
                       flex: 1,
                       child: OutlinedButton.icon(
@@ -372,13 +422,14 @@ class _PcAssemblySimulationScreenState extends State<PcAssemblySimulationScreen>
                           foregroundColor: AppTheme.primaryBrown,
                           side: const BorderSide(color: AppTheme.primaryBrown),
                           padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                         icon: const Icon(Icons.arrow_back_rounded, size: 18),
                         label: const Text('Kembali'),
                       ),
                     ),
-                  if (_currentStep > 0 && !_isAssemblyDone) const SizedBox(width: 12),
+                    const SizedBox(width: 10),
+                  ],
                   Expanded(
                     flex: 2,
                     child: ElevatedButton.icon(
@@ -387,14 +438,14 @@ class _PcAssemblySimulationScreenState extends State<PcAssemblySimulationScreen>
                         backgroundColor: AppTheme.primaryBrown,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
-                      icon: Icon(_isAssemblyDone ? Icons.refresh_rounded : Icons.check_circle_rounded, size: 20),
+                      icon: Icon(_isAssemblyDone ? Icons.refresh_rounded : Icons.check_circle_rounded, size: 18),
                       label: Text(
                         _isAssemblyDone
                             ? 'Ulangi Simulasi'
                             : (_currentStep == _steps.length - 1 ? 'Selesaikan Perakitan PC' : 'Pasang Komponen Ini'),
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
                       ),
                     ),
                   ),
@@ -409,7 +460,7 @@ class _PcAssemblySimulationScreenState extends State<PcAssemblySimulationScreen>
 
   Widget _buildSuccessCard(bool isDark) {
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: Colors.green.shade50,
         borderRadius: BorderRadius.circular(22),
@@ -417,32 +468,99 @@ class _PcAssemblySimulationScreenState extends State<PcAssemblySimulationScreen>
       ),
       child: Column(
         children: [
-          const Icon(Icons.verified_rounded, size: 70, color: Colors.green),
-          const SizedBox(height: 14),
+          const Icon(Icons.verified_rounded, size: 65, color: Colors.green),
+          const SizedBox(height: 12),
           Text(
             'PERAKITAN PC 3D SELESAI!',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.green.shade900),
+            style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: Colors.green.shade900),
           ),
           const SizedBox(height: 8),
           Text(
             'Selamat! Kamu telah berhasil memasang seluruh 6 komponen utama PC rakitan (Processor, RAM, Motherboard, Power Supply, Storage, & Monitor Display) secara aman sesuai dengan standar K3LH.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, height: 1.45, color: Colors.green.shade900),
+            style: TextStyle(fontSize: 12.5, height: 1.45, color: Colors.green.shade900),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
           ElevatedButton.icon(
             onPressed: () => Navigator.pop(context),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.green.shade800,
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             icon: const Icon(Icons.arrow_back_rounded),
             label: const Text('Kembali ke Virtual Lab', style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Clean 3D Embed Viewport tanpa AppBar/Scaffold tambahan
+class Device3DEmbedWidget extends StatefulWidget {
+  final String embedUrl;
+
+  const Device3DEmbedWidget({super.key, required this.embedUrl});
+
+  @override
+  State<Device3DEmbedWidget> createState() => _Device3DEmbedWidgetState();
+}
+
+class _Device3DEmbedWidgetState extends State<Device3DEmbedWidget> {
+  WebViewController? _controller;
+  bool _isLoading = true;
+  late String _viewTypeId;
+  late String _finalUrl;
+
+  @override
+  void initState() {
+    super.initState();
+    final url = widget.embedUrl;
+    _finalUrl = url.contains('?')
+        ? '$url&autostart=1&ui_infos=0&ui_controls=1'
+        : '$url?autostart=1&ui_infos=0&ui_controls=1';
+
+    _viewTypeId = '3d-embed-${widget.embedUrl.hashCode}-${DateTime.now().millisecondsSinceEpoch}';
+
+    if (kIsWeb) {
+      platform_web.registerWebView(_viewTypeId, _finalUrl);
+      setState(() {
+        _isLoading = false;
+      });
+    } else {
+      _controller = WebViewController()
+        ..setJavaScriptMode(JavaScriptMode.unrestricted)
+        ..setBackgroundColor(const Color(0xFF1E1E1E))
+        ..setNavigationDelegate(
+          NavigationDelegate(
+            onPageStarted: (_) {
+              if (mounted) setState(() => _isLoading = true);
+            },
+            onPageFinished: (_) {
+              if (mounted) setState(() => _isLoading = false);
+            },
+          ),
+        )
+        ..loadRequest(Uri.parse(_finalUrl));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: kIsWeb
+              ? HtmlElementView(viewType: _viewTypeId)
+              : (_controller != null ? WebViewWidget(controller: _controller!) : const SizedBox()),
+        ),
+        if (!kIsWeb && _isLoading)
+          const Center(
+            child: CircularProgressIndicator(color: AppTheme.primaryBrown),
+          ),
+      ],
     );
   }
 }
