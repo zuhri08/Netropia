@@ -661,19 +661,6 @@ class DashboardScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              _buildHeroModuleChip(context, '🛡️ K3LH', const K3Screen()),
-              _buildHeroModuleChip(context, '💻 Komputer', const KomponenKomputerScreen()),
-              _buildHeroModuleChip(context, '🌐 Perangkat', const PerangkatJaringanScreen()),
-              _buildHeroModuleChip(context, '🔌 Dasar Jaringan', const DasarJaringanScreen()),
-              _buildHeroModuleChip(context, '📡 IP Address', const IpAddressScreen()),
-              _buildHeroModuleChip(context, '🪛 Kabel Jaringan', const KabelJaringanScreen()),
-            ],
-          ),
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
@@ -687,7 +674,7 @@ class DashboardScreen extends StatelessWidget {
                 size: 20,
               ),
               label: const Text(
-                'Buka Seluruh Materi TKJ',
+                'Materi Pembelajaran TKJ',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 13.5,
@@ -704,34 +691,6 @@ class DashboardScreen extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildHeroModuleChip(BuildContext context, String label, Widget targetScreen) {
-    return InkWell(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => targetScreen),
-        );
-      },
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.22),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
-        ),
-        child: Text(
-          label,
-          style: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
       ),
     );
   }
