@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'cisco.dart';
+import 'pc_assembly_simulation_screen.dart';
 import '../services/localization_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animated_pressable.dart';
@@ -209,7 +210,14 @@ class VirtualLabScreen extends StatelessWidget {
                         ? 'Simulate assembling computer hardware components.'
                         : 'Simulasi merakit komponen perangkat keras komputer.',
                     icon: Icons.settings_input_component_rounded,
-                    onTap: () => _showInfoDialog(context, en ? 'PC Building' : 'Rakit PC'),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const PcAssemblySimulationScreen(),
+                        ),
+                      );
+                    },
                   ),
 
                   // 03: Windows Simulator
