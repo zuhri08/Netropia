@@ -189,7 +189,7 @@ class _PdfFlipbookReaderScreenState extends State<PdfFlipbookReaderScreen> {
       setState(() {
         _totalPages = total;
         _aspect = aspect;
-        _currentPage = (saved as num).toInt();
+        _currentPage = saved.toInt();
         _bookmarks.value = bookmarks;
         _mode = ReadingMode.values[(p.getInt(_kModeKey) ?? 0).clamp(0, ReadingMode.values.length - 1)];
         _brightness = (p.getDouble(_kBrightnessKey) ?? 1.0).clamp(0.3, 1.0);

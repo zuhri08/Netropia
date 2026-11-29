@@ -252,8 +252,8 @@ class _PcAssemblySimulationScreenState extends State<PcAssemblySimulationScreen>
                             children: [
                               // 3D Model Web View
                               Device3DViewerScreen(
-                                modelUrl: stepData['3d_url'] as String,
-                                title: stepData['title'] as String,
+                                deviceName: stepData['title'] as String,
+                                embedUrl: stepData['3d_url'] as String,
                               ),
 
                               // Badge 3D Interactive Helper
@@ -269,7 +269,7 @@ class _PcAssemblySimulationScreenState extends State<PcAssemblySimulationScreen>
                                   child: const Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(Icons.3d_rotation_rounded, color: Colors.white, size: 14),
+                                      Icon(Icons.screen_rotation_rounded, color: Colors.white, size: 14),
                                       SizedBox(width: 6),
                                       Text(
                                         '3D Rotasi 360°',
