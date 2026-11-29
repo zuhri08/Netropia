@@ -259,7 +259,7 @@ class _PcAssemblySimulationScreenState extends State<PcAssemblySimulationScreen>
                               // Pure 3D Canvas without overlay UI
                               Positioned.fill(
                                 child: Device3DEmbedWidget(
-                                  key: ValueKey('3d-${stepData['3d_url']}-$currentStep'),
+                                  key: ValueKey('3d-${stepData['3d_url']}-$_currentStep'),
                                   embedUrl: stepData['3d_url'] as String,
                                 ),
                               ),
