@@ -101,6 +101,18 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
       final sessionData = sessionDoc.data();
       final sessionId = sessionDoc.id;
 
+      final sessionStatus = sessionData['status']?.toString() ?? 'open';
+      if (sessionStatus != 'open') {
+        showMessage('Sesi absensi ini sudah ditutup oleh Guru.');
+        return;
+      }
+
+      final sessionKelas = sessionData['kelas']?.toString() ?? '';
+      if (sessionKelas.isNotEmpty && sessionKelas != kelas) {
+        showMessage('Sesi absensi ini khusus untuk kelas $sessionKelas. Kelas kamu ($kelas) tidak diperbolehkan absen di sesi ini.');
+        return;
+      }
+
       final recordId = '${sessionId}_${user.uid}';
       final recordRef = firestore.collection('attendance_records').doc(recordId);
 

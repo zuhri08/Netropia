@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../../data/quiz_data.dart';
 import '../../services/progress_service.dart';
@@ -195,6 +197,39 @@ class _PostTestScreenState extends State<PostTestScreen> with WidgetsBindingObse
       time: 'Baru saja',
       type: 'post_test',
     );
+
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      FirebaseFirestore.instance.collection('users').doc(user.uid).get().then((userDoc) {
+        String namaSiswa = user.displayName ?? 'Siswa';
+        String nisn = '-';
+        String kelas = 'X TKJ 1';
+        if (userDoc.exists) {
+          final uData = userDoc.data()!;
+          namaSiswa = uData['nama'] ?? uData['namaSiswa'] ?? namaSiswa;
+          nisn = uData['nisn'] ?? nisn;
+          kelas = uData['kelas'] ?? kelas;
+        }
+
+        FirebaseFirestore.instance.collection('quiz_results').add({
+          'materiId': widget.materiId,
+          'materiTitle': widget.materiTitle,
+          'testType': 'post_test',
+          'siswaId': user.uid,
+          'namaSiswa': namaSiswa,
+          'nisn': nisn,
+          'kelas': kelas,
+          'score': _score,
+          'correctCount': _correctCount,
+          'wrongCount': _wrongCount,
+          'cheatViolations': _cheatViolations,
+          'hasCheated': _cheatViolations > 0,
+          'createdAt': FieldValue.serverTimestamp(),
+        }).catchError((e) {
+          debugPrint('Error saving quiz result to Firestore: $e');
+        });
+      });
+    }
 
     Navigator.pushReplacement(
       context,

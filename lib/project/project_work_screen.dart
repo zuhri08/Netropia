@@ -1,4 +1,9 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+
+import '../services/progress_service.dart';
+import '../theme/app_theme.dart';
 
 class ProjectWorkScreen extends StatefulWidget {
   final String projectTitle;
@@ -14,6 +19,7 @@ class ProjectWorkScreen extends StatefulWidget {
 
 class _ProjectWorkScreenState extends State<ProjectWorkScreen> {
   int currentStep = 0;
+  bool isSubmitting = false;
 
   final List<bool> practiceChecklist = [
     false,
@@ -68,6 +74,91 @@ class _ProjectWorkScreenState extends State<ProjectWorkScreen> {
     testingController.dispose();
     reflectionController.dispose();
     super.dispose();
+  }
+
+  Future<void> _submitProjectToFirestore() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Silakan login terlebih dahulu.')),
+        );
+      }
+      return;
+    }
+
+    setState(() => isSubmitting = true);
+
+    try {
+      final userDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
+
+      String namaSiswa = user.displayName ?? 'Siswa';
+      String nisn = '-';
+      String kelas = 'X TKJ 1';
+
+      if (userDoc.exists) {
+        final userData = userDoc.data()!;
+        namaSiswa = userData['nama'] ?? userData['namaSiswa'] ?? namaSiswa;
+        nisn = userData['nisn'] ?? nisn;
+        kelas = userData['kelas'] ?? kelas;
+      }
+
+      final submissionData = {
+        'projectTitle': widget.projectTitle,
+        'siswaId': user.uid,
+        'namaSiswa': namaSiswa,
+        'nisn': nisn,
+        'kelas': kelas,
+        'problemAnalysis': problemController.text.trim(),
+        'selectedTopology': selectedTopology,
+        'planning': planningController.text.trim(),
+        'practiceChecklist': practiceChecklist,
+        'testingResult': testingController.text.trim(),
+        'reflection': reflectionController.text.trim(),
+        'status': 'dikirim',
+        'createdAt': FieldValue.serverTimestamp(),
+      };
+
+      await FirebaseFirestore.instance
+          .collection('project_submissions')
+          .add(submissionData);
+
+      await ProgressService().saveActivity(
+        title: 'Project - ${widget.projectTitle}',
+        subtitle: 'Hasil pengerjaan project dikirim ke Guru',
+        time: 'Baru saja',
+        type: 'project',
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('🎉 Project berhasil dikirimkan ke Guru!'),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      Navigator.pop(context, true);
+    } catch (e) {
+      debugPrint('Error submitting project: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Gagal mengirimkan project: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => isSubmitting = false);
+      }
+    }
   }
 
   @override
@@ -135,7 +226,7 @@ class _ProjectWorkScreenState extends State<ProjectWorkScreen> {
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFFAD8B73),
+                  color: AppTheme.primaryBrown,
                 ),
               ),
             ],
@@ -148,7 +239,7 @@ class _ProjectWorkScreenState extends State<ProjectWorkScreen> {
               minHeight: 7,
               backgroundColor: const Color(0xFFE5EAF0),
               valueColor: const AlwaysStoppedAnimation<Color>(
-                Color(0xFFAD8B73),
+                AppTheme.primaryBrown,
               ),
             ),
           ),
@@ -487,7 +578,7 @@ class _ProjectWorkScreenState extends State<ProjectWorkScreen> {
             ),
             child: const Icon(
               Icons.task_alt_rounded,
-              color: Color(0xFFAD8B73),
+              color: AppTheme.primaryBrown,
             ),
           ),
           const SizedBox(width: 14),
@@ -550,7 +641,7 @@ class _ProjectWorkScreenState extends State<ProjectWorkScreen> {
                 child: Icon(
                   icon,
                   size: 19,
-                  color: const Color(0xFFAD8B73),
+                  color: AppTheme.primaryBrown,
                 ),
               ),
               const SizedBox(width: 10),
@@ -647,7 +738,7 @@ class _ProjectWorkScreenState extends State<ProjectWorkScreen> {
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(
-          color: Color(0xFFAD8B73),
+          color: AppTheme.primaryBrown,
           width: 1.5,
         ),
       ),
@@ -672,7 +763,7 @@ class _ProjectWorkScreenState extends State<ProjectWorkScreen> {
           children: [
             Checkbox(
               value: practiceChecklist[index],
-              activeColor: const Color(0xFFAD8B73),
+              activeColor: AppTheme.primaryBrown,
               onChanged: (value) {
                 setState(() {
                   practiceChecklist[index] = value ?? false;
@@ -745,22 +836,31 @@ class _ProjectWorkScreenState extends State<ProjectWorkScreen> {
           Expanded(
             flex: 2,
             child: ElevatedButton(
-              onPressed: _nextStep,
+              onPressed: isSubmitting ? null : _nextStep,
               style: ElevatedButton.styleFrom(
                 minimumSize: const Size(0, 50),
-                backgroundColor: const Color(0xFFAD8B73),
+                backgroundColor: AppTheme.primaryBrown,
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              child: Text(
-                isLastStep ? 'Selesaikan Project' : 'Simpan & Lanjut',
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              child: isSubmitting
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text(
+                      isLastStep ? 'Kirimkan Project' : 'Simpan & Lanjut',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
             ),
           ),
         ],
@@ -784,28 +884,27 @@ class _ProjectWorkScreenState extends State<ProjectWorkScreen> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Project Selesai'),
+          title: const Text('Kirimkan Hasil Project?'),
           content: const Text(
-            'Kamu telah menyelesaikan seluruh tahapan project. '
-            'Jangan lupa periksa kembali hasil pekerjaan dan refleksimu.',
+            'Apakah kamu yakin ingin mengirimkan seluruh hasil rancangan, praktik, dan refleksimu ke Guru?',
           ),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.pop(context);
               },
-              child: const Text('Tutup'),
+              child: const Text('Batal'),
             ),
             ElevatedButton(
               onPressed: () {
                 Navigator.pop(context);
-                Navigator.pop(context, true);
+                _submitProjectToFirestore();
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFAD8B73),
+                backgroundColor: AppTheme.primaryBrown,
                 foregroundColor: Colors.white,
               ),
-              child: const Text('Selesai'),
+              child: const Text('Kirim Sekarang'),
             ),
           ],
         );
@@ -842,7 +941,7 @@ class _MaterialRow extends StatelessWidget {
           Icon(
             icon,
             size: 20,
-            color: const Color(0xFFAD8B73),
+            color: AppTheme.primaryBrown,
           ),
           const SizedBox(width: 12),
           Text(
@@ -876,7 +975,7 @@ class _TestItem extends StatelessWidget {
         children: [
           const Icon(
             Icons.check_circle_outline_rounded,
-            color: Color(0xFFAD8B73),
+            color: AppTheme.primaryBrown,
             size: 21,
           ),
           const SizedBox(width: 12),
@@ -938,7 +1037,7 @@ class _ReflectionQuestion extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFFAD8B73),
+                color: AppTheme.primaryBrown,
               ),
             ),
           ),
