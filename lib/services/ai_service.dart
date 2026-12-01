@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
 import 'package:firebase_ai/firebase_ai.dart' as fbai;
 import 'package:google_generative_ai/google_generative_ai.dart';
@@ -259,11 +261,17 @@ Panduan Menjawab (Proporsional & Efisien):
     _chatSession = null;
   }
 
+  String get _currentUserId {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    return uid != null && uid.isNotEmpty ? uid : 'guest';
+  }
+
   Future<void> saveChatHistory(List<ChatMessage> messages) async {
     try {
+      final uid = _currentUserId;
       final prefs = await SharedPreferences.getInstance();
       final jsonList = messages.map((m) => m.toJson()).toList();
-      await prefs.setString('netropia_ai_chat_history', jsonEncode(jsonList));
+      await prefs.setString('user_${uid}_netropia_ai_chat_history', jsonEncode(jsonList));
     } catch (e) {
       debugPrint('Error saving chat history: $e');
     }
@@ -271,11 +279,13 @@ Panduan Menjawab (Proporsional & Efisien):
 
   Future<List<ChatMessage>> loadChatHistory() async {
     try {
+      final uid = _currentUserId;
       final prefs = await SharedPreferences.getInstance();
-      final str = prefs.getString('netropia_ai_chat_history');
+      final userKey = 'user_${uid}_netropia_ai_chat_history';
+      final str = prefs.getString(userKey) ?? prefs.getString('netropia_ai_chat_history');
       if (str != null && str.isNotEmpty) {
         final List list = jsonDecode(str);
-        return list.map((item) => ChatMessage.fromJson(item)).toList();
+        return list.map((item) => ChatMessage.fromJson(Map<String, dynamic>.from(item as Map))).toList();
       }
     } catch (e) {
       debugPrint('Error loading chat history: $e');
@@ -285,9 +295,23 @@ Panduan Menjawab (Proporsional & Efisien):
 
   Future<void> clearChatHistory() async {
     try {
+      final uid = _currentUserId;
       final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('user_${uid}_netropia_ai_chat_history');
+      await prefs.remove('user_${uid}_netropia_ai_all_sessions');
       await prefs.remove('netropia_ai_chat_history');
       await prefs.remove('netropia_ai_all_sessions');
+
+      if (uid != 'guest') {
+        final snap = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(uid)
+            .collection('ai_chats')
+            .get();
+        for (final doc in snap.docs) {
+          await doc.reference.delete();
+        }
+      }
     } catch (e) {
       debugPrint('Error clearing chat history: $e');
     }
@@ -295,24 +319,89 @@ Panduan Menjawab (Proporsional & Efisien):
 
   Future<void> saveAllSessions(List<ChatSessionItem> sessions) async {
     try {
+      final uid = _currentUserId;
       final prefs = await SharedPreferences.getInstance();
       final jsonList = sessions.map((s) => s.toJson()).toList();
-      await prefs.setString('netropia_ai_all_sessions', jsonEncode(jsonList));
+      final userKey = 'user_${uid}_netropia_ai_all_sessions';
+      await prefs.setString(userKey, jsonEncode(jsonList));
+
+      if (uid != 'guest') {
+        for (final session in sessions) {
+          FirebaseFirestore.instance
+              .collection('users')
+              .doc(uid)
+              .collection('ai_chats')
+              .doc(session.id)
+              .set({
+            'id': session.id,
+            'title': session.title,
+            'createdAt': Timestamp.fromDate(session.createdAt),
+            'messages': session.messages.map((m) => m.toJson()).toList(),
+            'updatedAt': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true)).catchError((e) {
+            debugPrint('Error syncing AI chat session to Cloud: $e');
+          });
+        }
+      }
     } catch (e) {
       debugPrint('Error saving sessions: $e');
     }
   }
 
   Future<List<ChatSessionItem>> loadAllSessions() async {
+    final uid = _currentUserId;
     try {
       final prefs = await SharedPreferences.getInstance();
-      final str = prefs.getString('netropia_ai_all_sessions');
+      final userKey = 'user_${uid}_netropia_ai_all_sessions';
+      final str = prefs.getString(userKey) ?? prefs.getString('netropia_ai_all_sessions');
       if (str != null && str.isNotEmpty) {
         final List list = jsonDecode(str);
-        return list.map((item) => ChatSessionItem.fromJson(item)).toList();
+        final sessions = list.map((item) => ChatSessionItem.fromJson(Map<String, dynamic>.from(item as Map))).toList();
+        if (sessions.isNotEmpty) return sessions;
+      }
+
+      if (uid != 'guest') {
+        final snap = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(uid)
+            .collection('ai_chats')
+            .orderBy('createdAt', descending: true)
+            .get();
+
+        if (snap.docs.isNotEmpty) {
+          final cloudSessions = <ChatSessionItem>[];
+          for (final doc in snap.docs) {
+            final data = doc.data();
+            final id = data['id']?.toString() ?? doc.id;
+            final title = data['title']?.toString() ?? 'Sesi Chat AI';
+            final createdAtVal = data['createdAt'];
+            DateTime createdAt = DateTime.now();
+            if (createdAtVal is Timestamp) {
+              createdAt = createdAtVal.toDate();
+            }
+
+            List<ChatMessage> msgs = [];
+            if (data['messages'] is List) {
+              final mList = data['messages'] as List;
+              msgs = mList.map((m) => ChatMessage.fromJson(Map<String, dynamic>.from(m as Map))).toList();
+            }
+
+            cloudSessions.add(ChatSessionItem(
+              id: id,
+              title: title,
+              createdAt: createdAt,
+              messages: msgs,
+            ));
+          }
+
+          if (cloudSessions.isNotEmpty) {
+            await saveAllSessions(cloudSessions);
+            return cloudSessions;
+          }
+        }
       }
     } catch (e) {
-      debugPrint('Error loading sessions: $e');
+      debugPrint('Error loading AI sessions: $e');
     }
     return [];
   }
