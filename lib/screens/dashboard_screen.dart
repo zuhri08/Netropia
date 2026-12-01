@@ -6,12 +6,6 @@ import '../absensi/attendance_screen.dart';
 import '../materi/materi_screen.dart';
 import '../materi/ebook_list_screen.dart';
 import '../materi/pdf_flipbook_reader_screen.dart';
-import '../materi/k3/k3_screen.dart';
-import '../materi/komponen_komputer/komponen_komputer_screen.dart';
-import '../materi/perangkat_jaringan/perangkat_jaringan_screen.dart';
-import '../materi/dasar_jaringan/dasar_jaringan_screen.dart';
-import '../materi/ip_address/ip_address_screen.dart';
-import '../materi/kabel_jaringan/kabel_jaringan_screen.dart';
 import '../kalkulator_subnet/subnet_calculator_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -26,6 +20,7 @@ import '../theme/app_theme.dart';
 import '../teacher/teacher_panel_screen.dart';
 import 'notification_screen.dart';
 import '../widgets/home_effects.dart';
+import '../widgets/dashboard_widgets.dart';
 
 class DashboardScreen extends StatelessWidget {
   final String username;
@@ -325,24 +320,22 @@ class DashboardScreen extends StatelessWidget {
                     ),
                     FadeSlideIn(
                       delay: const Duration(milliseconds: 280),
-                      child: _buildContinueLearning(context),
+                      child: buildDashboardHeroBanner(context, () => _openMateri(context)),
                     ),
                   ],
                   const SizedBox(height: 25),
-                  _buildSectionLabel(
+                  buildDashboardSectionLabel(
                     context,
                     localizationService.isEnglish ? 'Learn & Practice' : 'Belajar & Praktik',
                     0,
                   ),
                   const SizedBox(height: 12),
-                      _buildFeaturedMenuCard(
+                      buildDashboardFeaturedCard(
                         context,
                         index: 0,
                         title: 'E-Book Flipbook 3D',
                         subtitle: 'Buku Paket Resmi SMK TKJ Interaktif 3D',
                         icon: Icons.auto_stories_rounded,
-                        iconColor: const Color(0xFFAD8B73),
-                        backgroundColor: const Color(0xFFF4EBE8),
                         onTap: () {
                           _openEbooks(context);
                         },
@@ -356,7 +349,7 @@ class DashboardScreen extends StatelessWidget {
                     mainAxisSpacing: 12,
                     childAspectRatio: 1.08,
                     children: [
-                      _buildMenuCard(
+                      buildDashboardMenuCard(
                         context,
                         index: 1,
                         title: localizationService.translate('device_3d'),
@@ -373,7 +366,7 @@ class DashboardScreen extends StatelessWidget {
                           );
                         },
                       ),
-                      _buildMenuCard(
+                      buildDashboardMenuCard(
                         context,
                         index: 2,
                         title: localizationService.translate('subnet_calculator'),
@@ -388,7 +381,7 @@ class DashboardScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  _buildSectionLabel(
+                  buildDashboardSectionLabel(
                     context,
                     localizationService.isEnglish ? 'Class Activities' : 'Aktivitas Kelas',
                     3,
@@ -402,7 +395,7 @@ class DashboardScreen extends StatelessWidget {
                     mainAxisSpacing: 12,
                     childAspectRatio: 1.08,
                     children: [
-                      _buildMenuCard(
+                      buildDashboardMenuCard(
                         context,
                         index: 3,
                         title: localizationService.translate('attendance'),
@@ -443,7 +436,7 @@ class DashboardScreen extends StatelessWidget {
                           }
                         },
                       ),
-                      _buildMenuCard(
+                      buildDashboardMenuCard(
                         context,
                         index: 4,
                         title: localizationService.translate('borrowing'),
@@ -486,7 +479,7 @@ class DashboardScreen extends StatelessWidget {
                           }
                         },
                       ),
-                      _buildMenuCard(
+                      buildDashboardMenuCard(
                         context,
                         index: 5,
                         title: localizationService.translate('project'),
@@ -503,7 +496,7 @@ class DashboardScreen extends StatelessWidget {
                           );
                         },
                       ),
-                      _buildMenuCard(
+                      buildDashboardMenuCard(
                         context,
                         index: 6,
                         title: localizationService.translate('portofolio'),
@@ -584,502 +577,6 @@ class DashboardScreen extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-
-  Widget _buildContinueLearning(BuildContext context) {
-    return AnimatedHeroCard(
-      colors: const [
-        Color(0xFFAD8B73),
-        Color(0xFF8E6F5B),
-      ],
-      borderRadius: 22,
-      padding: const EdgeInsets.all(18),
-      shadowColor: const Color(0xFFAD8B73),
-      shadowOpacity: 0.35,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.22),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: const Text(
-              '6 MODUL UTAMA • PEMBELAJARAN TKJ',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1.0,
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.20),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Floating(
-                  amplitude: 3,
-                  child: Icon(
-                    Icons.school_rounded,
-                    color: Colors.white,
-                    size: 26,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Materi Pembelajaran TKJ',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    SizedBox(height: 2),
-                    Text(
-                      'Pelajari konsep jaringan & perakitan PC',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            height: 44,
-            child: ElevatedButton.icon(
-              onPressed: () {
-                _openMateri(context);
-              },
-              icon: const Icon(
-                Icons.play_circle_fill_rounded,
-                size: 20,
-              ),
-              label: const Text(
-                'Materi Pembelajaran TKJ',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13.5,
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: const Color(0xFFAD8B73),
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-  Widget _buildSectionLabel(BuildContext context, String text, int index) {
-    return FadeSlideIn(
-      delay: Duration(milliseconds: 380 + index * 90),
-      offset: const Offset(-20, 0),
-      child: Row(
-        children: [
-          Container(
-            width: 4,
-            height: 18,
-            decoration: BoxDecoration(
-              color: const Color(0xFFAD8B73),
-              borderRadius: BorderRadius.circular(4),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.2,
-              color: Theme.of(context).textTheme.titleLarge?.color,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Container(
-              height: 1,
-              color: const Color(0xFFAD8B73).withOpacity(0.18),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Gaya tiap kartu menu: latar putih -> krem pastel, aksen warna hangat.
-  // (accent, accentLight, tint)
-  static const List<_MenuStyle> _menuStyles = [
-    _MenuStyle(Color(0xFFC75B3B), Color(0xFFE88A6B), Color(0xFFFCE4DC)), // 0 Materi TKJ - terakota
-    _MenuStyle(Color(0xFFE09A22), Color(0xFFF2C262), Color(0xFFFDF0CF)), // 1 Perangkat 3D - amber
-    _MenuStyle(Color(0xFFD4607E), Color(0xFFEE92A8), Color(0xFFFBE0E7)), // 2 Subnet - rose
-    _MenuStyle(Color(0xFF8E5E9E), Color(0xFFB88BC6), Color(0xFFEFE1F3)), // 3 Absensi - plum
-    _MenuStyle(Color(0xFF5E86B8), Color(0xFF8FB0D8), Color(0xFFE0EBF7)), // 4 Peminjaman - biru debu
-    _MenuStyle(Color(0xFF7A5C48), Color(0xFFA88670), Color(0xFFEFE3DA)), // 5 Projek - kopi
-    _MenuStyle(Color(0xFF6B63B5), Color(0xFF9A94D6), Color(0xFFE6E4F5)), // 6 Portofolio - indigo
-  ];
-
-  List<Color> _cardBg(BuildContext context, _MenuStyle st) {
-    if (Theme.of(context).brightness == Brightness.dark) {
-      final base = Theme.of(context).cardColor;
-      return [
-        Color.alphaBlend(st.accent.withOpacity(0.10), base),
-        Color.alphaBlend(st.accent.withOpacity(0.22), base),
-      ];
-    }
-    return [Colors.white, st.tint];
-  }
-
-  Color _cardTitle(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
-          ? Colors.white
-          : const Color(0xFF4A3428);
-
-  Color _cardSub(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
-          ? Colors.white70
-          : const Color(0xFF8A7366);
-
-  Widget _decorCircle(double size, double opacity, [Color color = Colors.white]) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color.withOpacity(opacity),
-      ),
-    );
-  }
-
-  Widget _decorRing(double size, double opacity, [Color color = Colors.white]) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: color.withOpacity(opacity), width: 12),
-      ),
-    );
-  }
-
-  /// Kartu lebar untuk menu utama (Materi TKJ).
-  Widget _buildFeaturedMenuCard(
-    BuildContext context, {
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required Color iconColor,
-    required Color backgroundColor,
-    required VoidCallback onTap,
-    int index = 0,
-  }) {
-    final st = _menuStyles[index % _menuStyles.length];
-    final delay = Duration(milliseconds: 420 + index * 90);
-
-    return FadeSlideIn(
-      delay: delay,
-      offset: const Offset(0, 30),
-      scaleFrom: 0.94,
-      duration: const Duration(milliseconds: 650),
-      child: PressScale(
-        pressedScale: 0.97,
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            gradient: LinearGradient(
-              colors: _cardBg(context, st),
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            border: Border.all(color: st.accent.withOpacity(0.2)),
-            boxShadow: [
-              BoxShadow(
-                color: st.accent.withOpacity(0.2),
-                blurRadius: 18,
-                offset: const Offset(0, 9),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(24),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: onTap,
-                splashColor: st.accent.withOpacity(0.15),
-                highlightColor: st.accent.withOpacity(0.06),
-                child: Stack(
-                  children: [
-                    Positioned(
-                      right: -30,
-                      top: -40,
-                      child: _decorCircle(140, 0.10, st.accent),
-                    ),
-                    Positioned(
-                      right: 70,
-                      bottom: -34,
-                      child: _decorCircle(70, 0.07, st.accentLight),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(18),
-                      child: Row(
-                        children: [
-                          FadeSlideIn(
-                            delay: delay + const Duration(milliseconds: 250),
-                            offset: Offset.zero,
-                            scaleFrom: 0.2,
-                            curve: Curves.elasticOut,
-                            duration: const Duration(milliseconds: 900),
-                            child: Container(
-                              width: 66,
-                              height: 66,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                gradient: LinearGradient(
-                                  colors: [st.accentLight, st.accent],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: st.accent.withOpacity(0.4),
-                                    blurRadius: 12,
-                                    offset: const Offset(0, 6),
-                                  ),
-                                ],
-                              ),
-                              child: Icon(icon, color: Colors.white, size: 36),
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w800,
-                                    color: _cardTitle(context),
-                                  ),
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  subtitle,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    height: 1.25,
-                                    color: _cardSub(context),
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      colors: [st.accentLight, st.accent],
-                                    ),
-                                    borderRadius: BorderRadius.circular(20),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: st.accent.withValues(alpha: 0.35),
-                                        blurRadius: 8,
-                                        offset: const Offset(0, 3),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        localizationService.isEnglish
-                                            ? 'Start reading'
-                                            : 'Mulai membaca',
-                                        style: const TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Kartu kecil terang (grid 2 kolom).
-  Widget _buildMenuCard(
-    BuildContext context, {
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required Color iconColor,
-    required Color backgroundColor,
-    required VoidCallback onTap,
-    int index = 0,
-  }) {
-    final st = _menuStyles[index % _menuStyles.length];
-    final delay = Duration(milliseconds: 420 + index * 90);
-
-    return FadeSlideIn(
-      delay: delay,
-      offset: const Offset(0, 34),
-      scaleFrom: 0.88,
-      duration: const Duration(milliseconds: 650),
-      child: PressScale(
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            gradient: LinearGradient(
-              colors: _cardBg(context, st),
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            border: Border.all(color: st.accent.withOpacity(0.18)),
-            boxShadow: [
-              BoxShadow(
-                color: st.accent.withOpacity(0.18),
-                blurRadius: 14,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(22),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: onTap,
-                splashColor: st.accent.withOpacity(0.15),
-                highlightColor: st.accent.withOpacity(0.06),
-                child: Stack(
-                  children: [
-                    Positioned(
-                      right: -24,
-                      top: -26,
-                      child: index.isEven
-                          ? _decorCircle(96, 0.10, st.accent)
-                          : _decorRing(96, 0.10, st.accent),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              FadeSlideIn(
-                                delay: delay + const Duration(milliseconds: 250),
-                                offset: Offset.zero,
-                                scaleFrom: 0.2,
-                                curve: Curves.elasticOut,
-                                duration: const Duration(milliseconds: 900),
-                                child: Container(
-                                  width: 50,
-                                  height: 50,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(16),
-                                    gradient: LinearGradient(
-                                      colors: [st.accentLight, st.accent],
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: st.accent.withOpacity(0.35),
-                                        blurRadius: 10,
-                                        offset: const Offset(0, 5),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Icon(
-                                    icon,
-                                    color: Colors.white,
-                                    size: 28,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const Spacer(),
-                          Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              color: _cardTitle(context),
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            subtitle,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              height: 1.25,
-                              color: _cardSub(context),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 
