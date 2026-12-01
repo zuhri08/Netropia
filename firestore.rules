@@ -1,0 +1,152 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ========================================================
+    // HELPER FUNCTIONS
+    // ========================================================
+
+    // Memastikan pengguna telah terautentikasi (login)
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Memastikan pengguna membaca/menulis datanya sendiri
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Memastikan pengguna memiliki peran (role) 'guru' di dokumen users
+    function isTeacher() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'guru';
+    }
+
+    // ========================================================
+    // ATURAN AKSES KOLEKSI (COLLECTIONS)
+    // ========================================================
+
+    // 1. Koleksi Users (Profil Siswa & Guru)
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isOwner(userId) || isTeacher();
+      allow delete: if isTeacher();
+
+      // Sub-koleksi Riwayat Chat Netropia AI
+      match /ai_chats/{chatId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // 2. Koleksi User Progress (Progres & Streak Belajar Cloud)
+    match /user_progress/{userId} {
+      allow read: if isSignedIn();
+      allow write: if isOwner(userId) || isTeacher();
+    }
+
+    // 3. Koleksi Portofolio Karya Siswa
+    match /portfolios/{portfolioId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if (isSignedIn() && resource.data.userId == request.auth.uid) || isTeacher();
+    }
+
+    // 4. Koleksi Hasil Kuis & Ujian (quiz_results)
+    match /quiz_results/{resultId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.siswaId == request.auth.uid;
+      allow update, delete: if isTeacher();
+    }
+
+    // 5. Koleksi Pengajuan Project (project_submissions)
+    match /project_submissions/{submissionId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.siswaId == request.auth.uid;
+      allow update, delete: if isTeacher();
+    }
+
+    // 6. Koleksi Pengumpulan Tugas (assignment_submissions)
+    match /assignment_submissions/{submissionId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.siswaId == request.auth.uid;
+      allow update, delete: if isTeacher();
+    }
+
+    // 7. Koleksi Tugas dari Guru (assignments)
+    match /assignments/{assignmentId} {
+      allow read: if isSignedIn();
+      allow write: if isTeacher();
+    }
+
+    // 8. Sesi Absensi & Rekor Kehadiran
+    match /attendance_sessions/{sessionId} {
+      allow read: if isSignedIn();
+      allow write: if isTeacher();
+    }
+    match /attendance_records/{recordId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isTeacher();
+    }
+
+    // 9. Inventaris Alat & Peminjaman (items & loans)
+    match /items/{itemId} {
+      allow read: if isSignedIn();
+      allow write: if isTeacher();
+    }
+    match /loans/{loanId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isTeacher();
+    }
+
+    // 10. Materi & Video Kustom dari Guru
+    match /custom_materials/{materialId} {
+      allow read: if isSignedIn();
+      allow write: if isTeacher();
+    }
+    match /custom_videos/{videoId} {
+      allow read: if isSignedIn();
+      allow write: if isTeacher();
+    }
+    match /custom_references/{referenceId} {
+      allow read: if isSignedIn();
+      allow write: if isTeacher();
+    }
+    match /custom_quizzes/{quizId} {
+      allow read: if isSignedIn();
+      allow write: if isTeacher();
+    }
+
+    // 11. Pengumuman, Refleksi, & Masukan (announcements, reflections, masukan)
+    match /announcements/{announcementId} {
+      allow read: if isSignedIn();
+      allow write: if isTeacher();
+    }
+    match /reflections/{reflectionId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isTeacher();
+    }
+    match /masukan/{masukanId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isTeacher();
+    }
+
+    // 12. Forum Diskusi & Pesan
+    match /discussions/{discussionId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isTeacher();
+
+      match /messages/{messageId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn();
+        allow update, delete: if isTeacher();
+      }
+    }
+  }
+}
