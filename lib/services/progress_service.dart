@@ -1,5 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'settings_service.dart';
 
 class ProgressService {
   static const String _activityKey = 'recent_activities';
@@ -53,6 +56,7 @@ class ProgressService {
     final prefs = await SharedPreferences.getInstance();
     final uid = _currentUserId;
     await prefs.setBool('progress_${uid}_$lessonId', completed);
+    _syncCloudProgress();
   }
 
   Future<int> getOverallProgress() async {
@@ -127,6 +131,7 @@ class ProgressService {
     }
 
     await prefs.setStringList(key, activities);
+    _syncCloudProgress();
   }
 
   Future<List<Map<String, String>>> getRecentActivities() async {
@@ -149,5 +154,96 @@ class ProgressService {
     final prefs = await SharedPreferences.getInstance();
     final key = _userKey(_activityKey);
     await prefs.remove(key);
+    _syncCloudProgress();
+  }
+
+  /// Sinkronisasi otomatis cadangan progres ke Cloud Firestore (user_progress/{userId})
+  Future<void> _syncCloudProgress() async {
+    final uid = _currentUserId;
+    if (uid == 'guest') return;
+
+    try {
+      final overallProgress = await getOverallProgress();
+      final streak = await SettingsService().getStreak();
+      final recentActs = await getRecentActivities();
+
+      final Map<String, bool> completedLessons = {};
+      for (final module in modules) {
+        for (final suffix in featureSuffixes) {
+          final lessonId = '${module}_$suffix';
+          if (await isLessonCompleted(lessonId)) {
+            completedLessons[lessonId] = true;
+          }
+        }
+      }
+
+      await FirebaseFirestore.instance
+          .collection('user_progress')
+          .doc(uid)
+          .set({
+        'userId': uid,
+        'overallProgress': overallProgress,
+        'learningStreak': streak,
+        'completedLessons': completedLessons,
+        'recentActivities': recentActs,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    } catch (e) {
+      debugPrint('Error syncing cloud progress: $e');
+    }
+  }
+
+  /// Memulihkan progres dari Cloud Firestore ke penyimpanan lokal HP saat login di HP baru
+  Future<void> restoreCloudProgress() async {
+    final uid = _currentUserId;
+    if (uid == 'guest') return;
+
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('user_progress')
+          .doc(uid)
+          .get();
+
+      if (doc.exists) {
+        final data = doc.data()!;
+        final prefs = await SharedPreferences.getInstance();
+
+        if (data['completedLessons'] is Map) {
+          final map = data['completedLessons'] as Map<String, dynamic>;
+          for (final entry in map.entries) {
+            if (entry.value == true) {
+              await prefs.setBool('progress_${uid}_${entry.key}', true);
+            }
+          }
+        }
+
+        if (data['learningStreak'] is num) {
+          final streakVal = (data['learningStreak'] as num).toInt();
+          await SettingsService().setStreak(streakVal);
+        }
+
+        if (data['recentActivities'] is List) {
+          final list = data['recentActivities'] as List;
+          final String key = _userKey(_activityKey);
+          List<String> storedList = [];
+          for (final item in list) {
+            if (item is Map) {
+              final title = item['title']?.toString() ?? '';
+              final subtitle = item['subtitle']?.toString() ?? '';
+              final time = item['time']?.toString() ?? '';
+              final type = item['type']?.toString() ?? '';
+              if (title.isNotEmpty) {
+                storedList.add([title, subtitle, time, type].join('|||'));
+              }
+            }
+          }
+          if (storedList.isNotEmpty) {
+            await prefs.setStringList(key, storedList);
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('Error restoring cloud progress: $e');
+    }
   }
 }
