@@ -1,4 +1,7 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../../services/progress_service.dart';
 import '../../theme/app_theme.dart';
 
 class PortofolioScreen extends StatefulWidget {
@@ -17,6 +20,7 @@ class PortofolioScreen extends StatefulWidget {
 
 class _PortofolioScreenState extends State<PortofolioScreen> {
   String _selectedCategory = 'Semua';
+  bool _isSaving = false;
 
   final List<String> _categories = [
     'Semua',
@@ -25,8 +29,9 @@ class _PortofolioScreenState extends State<PortofolioScreen> {
     'Tugas',
   ];
 
-  late final List<_PortfolioItem> _items = [
+  final List<_PortfolioItem> _defaultItems = [
     _PortfolioItem(
+      id: 'default_1',
       title: 'Membuat Kabel UTP',
       category: 'Praktik',
       description:
@@ -37,6 +42,7 @@ class _PortofolioScreenState extends State<PortofolioScreen> {
       tag: 'Kabel Jaringan',
     ),
     _PortfolioItem(
+      id: 'default_2',
       title: 'Rancangan Jaringan LAN',
       category: 'Proyek',
       description:
@@ -48,14 +54,105 @@ class _PortofolioScreenState extends State<PortofolioScreen> {
     ),
   ];
 
-  List<_PortfolioItem> get _filteredItems {
-    if (_selectedCategory == 'Semua') return _items;
-    return _items.where((item) => item.category == _selectedCategory).toList();
+  String _formatDate(dynamic timestamp) {
+    if (timestamp is Timestamp) {
+      final dt = timestamp.toDate();
+      return '${dt.day} ${_monthName(dt.month)} ${dt.year}';
+    }
+    return 'Baru saja';
+  }
+
+  String _monthName(int month) {
+    const months = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+    if (month >= 1 && month <= 12) return months[month - 1];
+    return '';
+  }
+
+  Future<void> _savePortfolioToFirestore(String title, String category, String description) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Silakan login terlebih dahulu.')),
+        );
+      }
+      return;
+    }
+
+    setState(() => _isSaving = true);
+
+    try {
+      final userDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
+
+      String namaSiswa = user.displayName ?? 'Siswa';
+      String nisn = '-';
+      String kelas = 'X TKJ 1';
+
+      if (userDoc.exists) {
+        final uData = userDoc.data()!;
+        namaSiswa = uData['nama'] ?? uData['namaSiswa'] ?? namaSiswa;
+        nisn = uData['nisn'] ?? nisn;
+        kelas = uData['kelas'] ?? kelas;
+      }
+
+      await FirebaseFirestore.instance.collection('portfolios').add({
+        'userId': user.uid,
+        'namaSiswa': namaSiswa,
+        'nisn': nisn,
+        'kelas': kelas,
+        'title': title,
+        'category': category,
+        'description': description,
+        'tag': widget.materiTitle,
+        'materiId': widget.materiId,
+        'materiTitle': widget.materiTitle,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+
+      await ProgressService().setLessonCompleted('${widget.materiId}_portofolio', true);
+      await ProgressService().saveActivity(
+        title: 'Portofolio - $title',
+        subtitle: 'Karya $category ditambahkan',
+        time: 'Baru saja',
+        type: 'portofolio',
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('🎉 Karya berhasil disimpan permanen ke Portofolio!'),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.green,
+        ),
+      );
+    } catch (e) {
+      debugPrint('Error saving portfolio: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Gagal menyimpan karya: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final user = FirebaseAuth.instance.currentUser;
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -68,42 +165,85 @@ class _PortofolioScreenState extends State<PortofolioScreen> {
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 100),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHero(),
-            const SizedBox(height: 18),
-            _buildStats(isDark),
-            const SizedBox(height: 22),
-            Text(
-              'GALERI KARYA',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1.1,
-                color: isDark ? Colors.grey.shade400 : AppTheme.textMuted,
-              ),
+      body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+        stream: user == null
+            ? const Stream.empty()
+            : FirebaseFirestore.instance
+                .collection('portfolios')
+                .where('userId', isEqualTo: user.uid)
+                .snapshots(),
+        builder: (context, snapshot) {
+          final List<_PortfolioItem> firestoreItems = [];
+
+          if (snapshot.hasData) {
+            final docs = snapshot.data!.docs;
+            for (final doc in docs) {
+              final data = doc.data();
+              firestoreItems.add(
+                _PortfolioItem(
+                  id: doc.id,
+                  title: data['title']?.toString() ?? 'Karya Siswa',
+                  category: data['category']?.toString() ?? 'Praktik',
+                  description: data['description']?.toString() ?? 'Dokumentasi karya.',
+                  date: _formatDate(data['createdAt']),
+                  icon: Icons.star_rounded,
+                  color: AppTheme.primaryBrown,
+                  tag: data['tag']?.toString() ?? widget.materiTitle,
+                ),
+              );
+            }
+          }
+
+          final allItems = [...firestoreItems, ..._defaultItems];
+
+          final filteredItems = _selectedCategory == 'Semua'
+              ? allItems
+              : allItems.where((item) => item.category == _selectedCategory).toList();
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 100),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildHero(),
+                const SizedBox(height: 18),
+                _buildStats(allItems, isDark),
+                const SizedBox(height: 22),
+                Text(
+                  'GALERI KARYA',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.1,
+                    color: isDark ? Colors.grey.shade400 : AppTheme.textMuted,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                const Text(
+                  'Kumpulan proses dan hasil belajarmu.',
+                  style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
+                ),
+                const SizedBox(height: 12),
+                _buildFilterChips(isDark),
+                const SizedBox(height: 14),
+                _buildPortfolioList(filteredItems, isDark),
+              ],
             ),
-            const SizedBox(height: 2),
-            const Text(
-              'Kumpulan proses dan hasil belajarmu.',
-              style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
-            ),
-            const SizedBox(height: 12),
-            _buildFilterChips(isDark),
-            const SizedBox(height: 14),
-            _buildPortfolioList(isDark),
-          ],
-        ),
+          );
+        },
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _showAddWorkDialog,
+        onPressed: _isSaving ? null : _showAddWorkDialog,
         backgroundColor: AppTheme.primaryBrown,
         foregroundColor: Colors.white,
         elevation: 2,
-        icon: const Icon(Icons.add_rounded),
+        icon: _isSaving
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+              )
+            : const Icon(Icons.add_rounded),
         label: const Text(
           'Tambah karya',
           style: TextStyle(fontWeight: FontWeight.bold),
@@ -167,14 +307,14 @@ class _PortofolioScreenState extends State<PortofolioScreen> {
     );
   }
 
-  Widget _buildStats(bool isDark) {
+  Widget _buildStats(List<_PortfolioItem> items, bool isDark) {
     return Row(
       children: [
-        _statCard('Total Karya', '${_items.length}', Icons.work_history_rounded, AppTheme.primaryBrown, isDark),
+        _statCard('Total Karya', '${items.length}', Icons.work_history_rounded, AppTheme.primaryBrown, isDark),
         const SizedBox(width: 10),
-        _statCard('Praktik', '${_items.where((e) => e.category == 'Praktik').length}', Icons.build_rounded, AppTheme.primaryBrown, isDark),
+        _statCard('Praktik', '${items.where((e) => e.category == 'Praktik').length}', Icons.build_rounded, AppTheme.primaryBrown, isDark),
         const SizedBox(width: 10),
-        _statCard('Proyek', '${_items.where((e) => e.category == 'Proyek').length}', Icons.account_tree_rounded, AppTheme.accentAmber, isDark),
+        _statCard('Proyek', '${items.where((e) => e.category == 'Proyek').length}', Icons.account_tree_rounded, AppTheme.accentAmber, isDark),
       ],
     );
   }
@@ -250,9 +390,8 @@ class _PortofolioScreenState extends State<PortofolioScreen> {
     );
   }
 
-  Widget _buildPortfolioList(bool isDark) {
-    final filtered = _filteredItems;
-    if (filtered.isEmpty) {
+  Widget _buildPortfolioList(List<_PortfolioItem> filteredItems, bool isDark) {
+    if (filteredItems.isEmpty) {
       return const Center(
         child: Padding(
           padding: EdgeInsets.all(24),
@@ -262,7 +401,7 @@ class _PortofolioScreenState extends State<PortofolioScreen> {
     }
 
     return Column(
-      children: filtered.map((item) => _buildPortfolioCard(item, isDark)).toList(),
+      children: filteredItems.map((item) => _buildPortfolioCard(item, isDark)).toList(),
     );
   }
 
@@ -362,8 +501,8 @@ class _PortofolioScreenState extends State<PortofolioScreen> {
 
     showDialog(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           title: const Text('Tambah Karya Baru', style: TextStyle(fontWeight: FontWeight.bold)),
           content: Column(
@@ -392,28 +531,25 @@ class _PortofolioScreenState extends State<PortofolioScreen> {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+            TextButton(onPressed: () => Navigator.pop(dialogCtx), child: const Text('Batal')),
             ElevatedButton(
               onPressed: () {
-                if (titleCtrl.text.trim().isNotEmpty) {
-                  setState(() {
-                    _items.insert(
-                      0,
-                      _PortfolioItem(
-                        title: titleCtrl.text.trim(),
-                        category: category,
-                        description: descCtrl.text.trim().isEmpty ? 'Dokumentasi karya.' : descCtrl.text.trim(),
-                        date: 'Hari ini',
-                        icon: Icons.star_rounded,
-                        color: AppTheme.primaryBrown,
-                        tag: widget.materiTitle,
-                      ),
-                    );
-                  });
-                  Navigator.pop(context);
+                final title = titleCtrl.text.trim();
+                final desc = descCtrl.text.trim();
+                if (title.isNotEmpty) {
+                  Navigator.pop(dialogCtx);
+                  _savePortfolioToFirestore(
+                    title,
+                    category,
+                    desc.isEmpty ? 'Dokumentasi karya.' : desc,
+                  );
                 }
               },
-              child: const Text('Simpan'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.primaryBrown,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Simpan Ke Cloud'),
             ),
           ],
         ),
@@ -423,6 +559,7 @@ class _PortofolioScreenState extends State<PortofolioScreen> {
 }
 
 class _PortfolioItem {
+  final String id;
   final String title;
   final String category;
   final String description;
@@ -432,6 +569,7 @@ class _PortfolioItem {
   final String tag;
 
   _PortfolioItem({
+    required this.id,
     required this.title,
     required this.category,
     required this.description,
