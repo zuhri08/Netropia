@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ProgressService {
@@ -22,14 +23,36 @@ class ProgressService {
     'evaluasi',
   ];
 
+  String get _currentUserId {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    return uid != null && uid.isNotEmpty ? uid : 'guest';
+  }
+
+  String _userKey(String key) => 'user_${_currentUserId}_$key';
+
   Future<bool> isLessonCompleted(String lessonId) async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool('progress_$lessonId') ?? false;
+    final uid = _currentUserId;
+    final userSpecificKey = 'progress_${uid}_$lessonId';
+
+    if (prefs.containsKey(userSpecificKey)) {
+      return prefs.getBool(userSpecificKey) ?? false;
+    }
+
+    // Fallback migrasi jika pernah ada progress legacy tanpa userId
+    final legacyVal = prefs.getBool('progress_$lessonId');
+    if (legacyVal != null) {
+      await prefs.setBool(userSpecificKey, legacyVal);
+      return legacyVal;
+    }
+
+    return false;
   }
 
   Future<void> setLessonCompleted(String lessonId, [bool completed = true]) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('progress_$lessonId', completed);
+    final uid = _currentUserId;
+    await prefs.setBool('progress_${uid}_$lessonId', completed);
   }
 
   Future<int> getOverallProgress() async {
@@ -91,7 +114,8 @@ class ProgressService {
     required String type,
   }) async {
     final prefs = await SharedPreferences.getInstance();
-    final activities = prefs.getStringList(_activityKey) ?? [];
+    final key = _userKey(_activityKey);
+    final activities = prefs.getStringList(key) ?? [];
 
     final activity = [title, subtitle, time, type].join('|||');
 
@@ -102,12 +126,13 @@ class ProgressService {
       activities.removeRange(15, activities.length);
     }
 
-    await prefs.setStringList(_activityKey, activities);
+    await prefs.setStringList(key, activities);
   }
 
   Future<List<Map<String, String>>> getRecentActivities() async {
     final prefs = await SharedPreferences.getInstance();
-    final activities = prefs.getStringList(_activityKey) ?? [];
+    final key = _userKey(_activityKey);
+    final activities = prefs.getStringList(key) ?? [];
 
     return activities.map((item) {
       final parts = item.split('|||');
@@ -122,6 +147,7 @@ class ProgressService {
 
   Future<void> clearActivities() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_activityKey);
+    final key = _userKey(_activityKey);
+    await prefs.remove(key);
   }
 }
