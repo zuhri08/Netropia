@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../services/progress_service.dart';
 import '../services/settings_service.dart';
@@ -922,60 +924,141 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
 
   Widget _buildRankingsList(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final ranks = [
-      {'rank': 1, 'name': 'Ahmad Fauzi', 'xp': '1,250 XP', 'isUser': false},
-      {'rank': 2, 'name': 'Siti Rahma', 'xp': '1,100 XP', 'isUser': false},
-      {'rank': 3, 'name': 'Azer', 'xp': '850 XP', 'isUser': true},
-      {'rank': 4, 'name': 'Budi Santoso', 'xp': '720 XP', 'isUser': false},
-      {'rank': 5, 'name': 'Dina Maria', 'xp': '690 XP', 'isUser': false},
-    ];
+    final currentUser = FirebaseAuth.instance.currentUser;
 
-    return Column(
-      children: ranks.asMap().entries.map((entry) {
-        final r = entry.value;
-        final index = entry.key;
-        final isUser = r['isUser'] as bool;
-        final rankNum = r['rank'] as int;
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('user_progress')
+          .orderBy('overallProgress', descending: true)
+          .limit(10)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+          return const Center(
+            child: Padding(
+              padding: EdgeInsets.all(30),
+              child: CircularProgressIndicator(color: AppTheme.primaryBrown),
+            ),
+          );
+        }
 
-        Color rankColor = AppTheme.textMuted;
-        if (rankNum == 1) rankColor = AppTheme.accentAmber;
-        if (rankNum == 2) rankColor = Colors.grey.shade400;
-        if (rankNum == 3) rankColor = const Color(0xFFCD7F32);
+        final docs = snapshot.data?.docs ?? [];
 
-        return FadeSlideIn(
-          delay: Duration(milliseconds: 60 * index),
-          offset: const Offset(30, 0),
-          child: SoftCard(
-          accent: rankNum <= 3 ? rankColor : AppTheme.primaryBrown,
-          highlighted: isUser,
-          radius: 18,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          margin: const EdgeInsets.only(bottom: 10),
-          child: Row(
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: rankNum <= 3 ? rankColor.withOpacity(0.2) : Colors.transparent,
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  '#$rankNum',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                    color: rankNum <= 3 ? rankColor : AppTheme.textMuted,
-                  ),
-                ),
+        if (docs.isEmpty) {
+          return const Center(
+            child: Padding(
+              padding: EdgeInsets.all(30),
+              child: Text(
+                'Belum ada data peringkat siswa.\nSelesaikan modul & kuis untuk masuk peringkat!',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppTheme.textMuted, fontSize: 13),
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Text(
-                  r['name'] as String,
-                  style: TextStyle(
-                    fontWeight: isUser ? FontWeight.bold : FontWeight.w600,
+            ),
+          );
+        }
+
+        return Column(
+          children: docs.asMap().entries.map((entry) {
+            final index = entry.key;
+            final doc = entry.value;
+            final data = doc.data();
+            final uid = data['userId']?.toString() ?? doc.id;
+            final isUser = currentUser != null && uid == currentUser.uid;
+            final overallP = (data['overallProgress'] as num?)?.toInt() ?? 0;
+            final streak = (data['learningStreak'] as num?)?.toInt() ?? 1;
+            final int points = (overallP * 10) + (streak * 5);
+            final rankNum = index + 1;
+
+            Color rankColor = AppTheme.textMuted;
+            if (rankNum == 1) rankColor = AppTheme.accentAmber;
+            if (rankNum == 2) rankColor = Colors.grey.shade400;
+            if (rankNum == 3) rankColor = const Color(0xFFCD7F32);
+
+            return FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+              future: FirebaseFirestore.instance.collection('users').doc(uid).get(),
+              builder: (context, userSnap) {
+                String name = 'Siswa TKJ';
+                String kelas = 'X TKJ';
+                if (userSnap.hasData && userSnap.data!.exists) {
+                  final uData = userSnap.data!.data()!;
+                  name = uData['nama'] ?? uData['namaSiswa'] ?? name;
+                  kelas = uData['kelas'] ?? kelas;
+                }
+
+                return FadeSlideIn(
+                  delay: Duration(milliseconds: 60 * index),
+                  offset: const Offset(30, 0),
+                  child: SoftCard(
+                    accent: rankNum <= 3 ? rankColor : AppTheme.primaryBrown,
+                    highlighted: isUser,
+                    radius: 18,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    margin: const EdgeInsets.only(bottom: 10),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 34,
+                          height: 34,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: rankNum <= 3 ? rankColor.withOpacity(0.2) : Colors.transparent,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            '#$rankNum',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                              color: rankNum <= 3 ? rankColor : AppTheme.textMuted,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                name,
+                                style: TextStyle(
+                                  fontWeight: isUser ? FontWeight.bold : FontWeight.w600,
+                                  fontSize: 14,
+                                  color: isDark ? Colors.white : AppTheme.textDark,
+                                ),
+                              ),
+                              Text(
+                                '$kelas • $overallP% Selesai',
+                                style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppTheme.accentAmber.withOpacity(0.15),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            '$points Poin',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 11.5,
+                              color: AppTheme.accentAmber,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            );
+          }).toList(),
+        );
+      },
+    );
+  }
                     fontSize: 14,
                     color: isDark ? Colors.white : AppTheme.textDark,
                   ),
