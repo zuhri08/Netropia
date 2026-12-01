@@ -1,152 +1,221 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ========================================================
-    // HELPER FUNCTIONS
-    // ========================================================
-
-    // Memastikan pengguna telah terautentikasi (login)
-    function isSignedIn() {
+    // Helper functions
+    function isAuthenticated() {
       return request.auth != null;
     }
 
-    // Memastikan pengguna membaca/menulis datanya sendiri
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
-
-    // Memastikan pengguna memiliki peran (role) 'guru' di dokumen users
-    function isTeacher() {
-      return isSignedIn() &&
+    function isGuru() {
+      return isAuthenticated() &&
         exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'guru';
     }
 
-    // ========================================================
-    // ATURAN AKSES KOLEKSI (COLLECTIONS)
-    // ========================================================
-
-    // 1. Koleksi Users (Profil Siswa & Guru)
+    // =====================================================
+    // USERS (AKUN SISWA & GURU)
+    // =====================================================
     match /users/{userId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isOwner(userId) || isTeacher();
-      allow delete: if isTeacher();
+      // Siswa dan Guru boleh mendaftar akun miliknya sendiri
+      allow create: if isAuthenticated() && request.auth.uid == userId;
+
+      // User boleh membaca dirinya sendiri, Guru boleh membaca semua data siswa untuk rekap
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isGuru());
+
+      // User boleh update data miliknya, Guru boleh menambahkan lencana apresiasi
+      allow update: if isAuthenticated() && (request.auth.uid == userId || isGuru());
+
+      allow delete: if false;
 
       // Sub-koleksi Riwayat Chat Netropia AI
       match /ai_chats/{chatId} {
-        allow read, write: if isOwner(userId);
+        allow read, write: if isAuthenticated() && request.auth.uid == userId;
       }
     }
 
-    // 2. Koleksi User Progress (Progres & Streak Belajar Cloud)
+
+    // =====================================================
+    // USER PROGRESS (CADANGAN PROGRES & STREAK CLOUD) - [BARU]
+    // =====================================================
     match /user_progress/{userId} {
-      allow read: if isSignedIn();
-      allow write: if isOwner(userId) || isTeacher();
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && (request.auth.uid == userId || isGuru());
     }
 
-    // 3. Koleksi Portofolio Karya Siswa
+
+    // =====================================================
+    // PORTFOLIOS (GALERI KARYA SISWA) - [BARU]
+    // =====================================================
     match /portfolios/{portfolioId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update, delete: if (isSignedIn() && resource.data.userId == request.auth.uid) || isTeacher();
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow read: if isAuthenticated();
+      allow update, delete: if isAuthenticated() && (resource.data.userId == request.auth.uid || isGuru());
     }
 
-    // 4. Koleksi Hasil Kuis & Ujian (quiz_results)
-    match /quiz_results/{resultId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.siswaId == request.auth.uid;
-      allow update, delete: if isTeacher();
-    }
 
-    // 5. Koleksi Pengajuan Project (project_submissions)
-    match /project_submissions/{submissionId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.siswaId == request.auth.uid;
-      allow update, delete: if isTeacher();
-    }
-
-    // 6. Koleksi Pengumpulan Tugas (assignment_submissions)
-    match /assignment_submissions/{submissionId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.siswaId == request.auth.uid;
-      allow update, delete: if isTeacher();
-    }
-
-    // 7. Koleksi Tugas dari Guru (assignments)
+    // =====================================================
+    // ASSIGNMENTS (TUGAS GURU)
+    // =====================================================
     match /assignments/{assignmentId} {
-      allow read: if isSignedIn();
-      allow write: if isTeacher();
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isGuru();
     }
 
-    // 8. Sesi Absensi & Rekor Kehadiran
-    match /attendance_sessions/{sessionId} {
-      allow read: if isSignedIn();
-      allow write: if isTeacher();
-    }
-    match /attendance_records/{recordId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update, delete: if isTeacher();
+
+    // =====================================================
+    // ASSIGNMENT SUBMISSIONS (PENGUMPULAN TUGAS SISWA)
+    // =====================================================
+    match /assignment_submissions/{submissionId} {
+      allow create: if isAuthenticated() && request.resource.data.siswaId == request.auth.uid;
+      allow read, update: if isAuthenticated();
+      allow delete: if isGuru();
     }
 
-    // 9. Inventaris Alat & Peminjaman (items & loans)
-    match /items/{itemId} {
-      allow read: if isSignedIn();
-      allow write: if isTeacher();
-    }
-    match /loans/{loanId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update, delete: if isTeacher();
+
+    // =====================================================
+    // PROJECT SUBMISSIONS (PENGUMPULAN PROJECT SISWA)
+    // =====================================================
+    match /project_submissions/{submissionId} {
+      allow create: if isAuthenticated() && request.resource.data.siswaId == request.auth.uid;
+      allow read, update: if isAuthenticated();
+      allow delete: if isGuru();
     }
 
-    // 10. Materi & Video Kustom dari Guru
-    match /custom_materials/{materialId} {
-      allow read: if isSignedIn();
-      allow write: if isTeacher();
+
+    // =====================================================
+    // QUIZ RESULTS (HASIL PRE-TEST & POST-TEST SISWA)
+    // =====================================================
+    match /quiz_results/{resultId} {
+      allow create: if isAuthenticated() && request.resource.data.siswaId == request.auth.uid;
+      allow read: if isAuthenticated();
+      allow update, delete: if isGuru();
     }
-    match /custom_videos/{videoId} {
-      allow read: if isSignedIn();
-      allow write: if isTeacher();
+
+
+    // =====================================================
+    // NOTIFICATIONS (NOTIFIKASI REALTIME)
+    // =====================================================
+    match /notifications/{notificationId} {
+      allow create: if isAuthenticated();
+      allow read, update, delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
     }
-    match /custom_references/{referenceId} {
-      allow read: if isSignedIn();
-      allow write: if isTeacher();
+
+
+    // =====================================================
+    // CHEAT LOGS (LOG KECURANGAN UJIAN)
+    // =====================================================
+    match /cheat_logs/{logId} {
+      allow create: if isAuthenticated();
+      allow read, delete: if isGuru();
     }
+
+
+    // =====================================================
+    // CUSTOM QUIZZES (SOAL KUIS GURU)
+    // =====================================================
     match /custom_quizzes/{quizId} {
-      allow read: if isSignedIn();
-      allow write: if isTeacher();
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isGuru();
     }
 
-    // 11. Pengumuman, Refleksi, & Masukan (announcements, reflections, masukan)
+
+    // =====================================================
+    // CUSTOM MATERIALS, VIDEOS, & REFERENCES (MATERI GURU)
+    // =====================================================
+    match /custom_materials/{materialId} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isGuru();
+    }
+
+    match /custom_videos/{videoId} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isGuru();
+    }
+
+    match /custom_references/{referenceId} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isGuru();
+    }
+
+
+    // =====================================================
+    // ANNOUNCEMENTS (PENGUMUMAN GURU)
+    // =====================================================
     match /announcements/{announcementId} {
-      allow read: if isSignedIn();
-      allow write: if isTeacher();
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isGuru();
     }
+
+
+    // =====================================================
+    // REFLECTIONS (REFLEKSI SISWA & CATATAN GURU)
+    // =====================================================
     match /reflections/{reflectionId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update, delete: if isTeacher();
+      allow read, create, update: if isAuthenticated();
+      allow delete: if isGuru();
     }
+
+
+    // =====================================================
+    // DISCUSSIONS (FORUM DISKUSI INTERAKTIF)
+    // =====================================================
+    match /discussions/{materiId}/messages/{messageId} {
+      allow read, create: if isAuthenticated();
+      allow update, delete: if isGuru();
+    }
+
+
+    // =====================================================
+    // ATTENDANCE SESSIONS (SESI ABSENSI)
+    // =====================================================
+    match /attendance_sessions/{sessionId} {
+      allow create: if isGuru() && request.resource.data.guruId == request.auth.uid;
+      allow read: if isAuthenticated();
+      allow update: if isGuru() && resource.data.guruId == request.auth.uid;
+      allow delete: if false;
+    }
+
+
+    // =====================================================
+    // ATTENDANCE RECORDS (REKAP PRESENSI)
+    // =====================================================
+    match /attendance_records/{recordId} {
+      allow create: if isAuthenticated() && request.resource.data.siswaId == request.auth.uid;
+      allow read: if isAuthenticated();
+      allow update, delete: if false;
+    }
+
+
+    // =====================================================
+    // ITEMS (ALAT PEMINJAMAN)
+    // =====================================================
+    match /items/{itemId} {
+      allow read: if isAuthenticated();
+      allow update, create: if isGuru();
+      allow delete: if false;
+    }
+
+
+    // =====================================================
+    // LOANS (PENGAJUAN PEMINJAMAN)
+    // =====================================================
+    match /loans/{loanId} {
+      allow create: if isAuthenticated() && request.resource.data.siswaId == request.auth.uid;
+      allow read: if isAuthenticated();
+      allow update: if isGuru();
+      allow delete: if false;
+    }
+
+
+    // =====================================================
+    // MASUKAN / FEEDBACK
+    // =====================================================
     match /masukan/{masukanId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update, delete: if isTeacher();
+      allow create: if isAuthenticated();
+      allow read, update, delete: if false;
     }
 
-    // 12. Forum Diskusi & Pesan
-    match /discussions/{discussionId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update, delete: if isTeacher();
-
-      match /messages/{messageId} {
-        allow read: if isSignedIn();
-        allow create: if isSignedIn();
-        allow update, delete: if isTeacher();
-      }
-    }
   }
 }
