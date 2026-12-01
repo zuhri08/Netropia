@@ -14,6 +14,7 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController nisnController = TextEditingController();
+  final TextEditingController teacherTokenController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController confirmPasswordController =
@@ -36,6 +37,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> register() async {
     final name = nameController.text.trim();
     final nisn = nisnController.text.trim();
+    final teacherToken = teacherTokenController.text.trim();
     final email = emailController.text.trim();
     final password = passwordController.text.trim();
     final confirmPassword = confirmPasswordController.text.trim();
@@ -56,6 +58,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
       }
       if (selectedClass == null) {
         showMessage('Silakan pilih kelas.');
+        return;
+      }
+    } else if (selectedRole == 'guru') {
+      if (teacherToken.isEmpty) {
+        showMessage('Kode Lisensi Guru harus diisi.');
+        return;
+      }
+      if (teacherToken.toUpperCase() != 'NETROPIA-GURU-2026' &&
+          teacherToken.toUpperCase() != 'GURU-TKJ') {
+        showMessage('Kode Lisensi Guru salah atau tidak valid.');
         return;
       }
     }
@@ -221,10 +233,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
     ];
   }
 
+  List<Widget> _buildGuruFields(bool isDark) {
+    if (selectedRole != 'guru') return [];
+    return [
+      Text('Kode Lisensi Guru', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: isDark ? Colors.white : AppTheme.textDark)),
+      const SizedBox(height: 6),
+      TextField(
+        controller: teacherTokenController,
+        style: TextStyle(color: isDark ? Colors.white : AppTheme.textDark),
+        decoration: InputDecoration(
+          hintText: 'Contoh: NETROPIA-GURU-2026',
+          prefixIcon: const Icon(Icons.key_rounded, color: AppTheme.primaryBrown, size: 20),
+          filled: true,
+          fillColor: isDark ? const Color(0xFF2E241E) : AppTheme.surfaceCream,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+        ),
+      ),
+      const SizedBox(height: 16),
+    ];
+  }
+
   @override
   void dispose() {
     nameController.dispose();
     nisnController.dispose();
+    teacherTokenController.dispose();
     emailController.dispose();
     passwordController.dispose();
     confirmPasswordController.dispose();
@@ -396,6 +429,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     // NISN & Kelas (Siswa)
                     ..._buildSiswaFields(isDark),
 
+                    // Kode Lisensi Guru (Guru)
+                    ..._buildGuruFields(isDark),
+
                     // Email
                     Text('Email', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: isDark ? Colors.white : AppTheme.textDark)),
                     const SizedBox(height: 6),
@@ -421,11 +457,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       obscureText: obscurePassword,
                       style: TextStyle(color: isDark ? Colors.white : AppTheme.textDark),
                       decoration: InputDecoration(
-                        hintText: 'Minimal 6 karakter',
+                        hintText: 'Masukkan password (min. 6 karakter)',
                         prefixIcon: const Icon(Icons.lock_outline_rounded, color: AppTheme.primaryBrown, size: 20),
                         suffixIcon: IconButton(
-                          icon: Icon(obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: AppTheme.textMuted, size: 20),
-                          onPressed: () => setState(() => obscurePassword = !obscurePassword),
+                          icon: Icon(
+                            obscurePassword
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                            color: AppTheme.textMuted,
+                            size: 20,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              obscurePassword = !obscurePassword;
+                            });
+                          },
                         ),
                         filled: true,
                         fillColor: isDark ? const Color(0xFF2E241E) : AppTheme.surfaceCream,
@@ -442,38 +488,59 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       obscureText: obscureConfirmPassword,
                       style: TextStyle(color: isDark ? Colors.white : AppTheme.textDark),
                       decoration: InputDecoration(
-                        hintText: 'Ulangi password',
-                        prefixIcon: const Icon(Icons.lock_clock_outlined, color: AppTheme.primaryBrown, size: 20),
+                        hintText: 'Ulangi password Anda',
+                        prefixIcon: const Icon(Icons.lock_outline_rounded, color: AppTheme.primaryBrown, size: 20),
                         suffixIcon: IconButton(
-                          icon: Icon(obscureConfirmPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: AppTheme.textMuted, size: 20),
-                          onPressed: () => setState(() => obscureConfirmPassword = !obscureConfirmPassword),
+                          icon: Icon(
+                            obscureConfirmPassword
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                            color: AppTheme.textMuted,
+                            size: 20,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              obscureConfirmPassword = !obscureConfirmPassword;
+                            });
+                          },
                         ),
                         filled: true,
                         fillColor: isDark ? const Color(0xFF2E241E) : AppTheme.surfaceCream,
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
                       ),
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 24),
 
                     // Tombol Daftar
                     SizedBox(
                       width: double.infinity,
-                      height: 48,
-                      child: ElevatedButton.icon(
+                      height: 50,
+                      child: ElevatedButton(
                         onPressed: isLoading ? null : register,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.primaryBrown,
                           foregroundColor: Colors.white,
                           elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
                         ),
-                        icon: isLoading
-                            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                            : const Icon(Icons.person_add_rounded, size: 20),
-                        label: Text(
-                          isLoading ? 'Mendaftarkan...' : 'Daftar Akun Netropia',
-                          style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold),
-                        ),
+                        child: isLoading
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text(
+                                'Daftar Sekarang',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                       ),
                     ),
                   ],

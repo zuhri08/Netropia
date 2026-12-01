@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../theme/app_theme.dart';
@@ -20,6 +21,8 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
 
+  static const _secureStorage = FlutterSecureStorage();
+
   bool obscurePassword = true;
   bool isLoading = false;
   bool rememberMe = false;
@@ -33,26 +36,46 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _loadCredentials() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      emailController.text = prefs.getString('saved_email') ?? '';
-      passwordController.text = prefs.getString('saved_password') ?? '';
-      rememberMe = prefs.getBool('remember_me') ?? false;
-      selectedRoleMode = prefs.getString('saved_role_mode') ?? 'siswa';
-    });
+    final savedEmail = prefs.getString('saved_email') ?? '';
+    final savedRoleMode = prefs.getString('saved_role_mode') ?? 'siswa';
+    final savedRememberMe = prefs.getBool('remember_me') ?? false;
+
+    String savedPassword = '';
+    if (savedRememberMe) {
+      savedPassword = await _secureStorage.read(key: 'secure_password') ?? '';
+      if (savedPassword.isEmpty) {
+        savedPassword = prefs.getString('saved_password') ?? '';
+        if (savedPassword.isNotEmpty) {
+          await _secureStorage.write(key: 'secure_password', value: savedPassword);
+          await prefs.remove('saved_password');
+        }
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        emailController.text = savedEmail;
+        passwordController.text = savedPassword;
+        rememberMe = savedRememberMe;
+        selectedRoleMode = savedRoleMode;
+      });
+    }
   }
 
   Future<void> _saveCredentials(String email, String password) async {
     final prefs = await SharedPreferences.getInstance();
     if (rememberMe) {
       await prefs.setString('saved_email', email);
-      await prefs.setString('saved_password', password);
+      await _secureStorage.write(key: 'secure_password', value: password);
       await prefs.setBool('remember_me', true);
       await prefs.setString('saved_role_mode', selectedRoleMode);
+      await prefs.remove('saved_password');
     } else {
       await prefs.remove('saved_email');
-      await prefs.remove('saved_password');
+      await _secureStorage.delete(key: 'secure_password');
       await prefs.setBool('remember_me', false);
       await prefs.remove('saved_role_mode');
+      await prefs.remove('saved_password');
     }
   }
 

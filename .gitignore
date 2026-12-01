@@ -1,5 +1,7 @@
 # Firebase Admin SDK
 serviceAccountKey.json
+*serviceAccountKey.json
+lib/seeder/serviceAccountKey.json
 
 # Node.js seeder
 seeder/node_modules/
