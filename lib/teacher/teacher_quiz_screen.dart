@@ -292,32 +292,39 @@ class _TeacherQuizScreenState extends State<TeacherQuizScreen> {
   }
 
   Widget _buildQuizResultsSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'HASIL PRE-TEST & POST-TEST SISWA',
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.1,
-            color: AppTheme.textMuted,
-          ),
-        ),
-        const SizedBox(height: 10),
-        StreamBuilder<QuerySnapshot>(
-          stream: _firestore
-              .collection('quiz_results')
-              .orderBy('createdAt', descending: true)
-              .snapshots(),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
-            final docs = snapshot.data?.docs ?? [];
-            if (docs.isEmpty) {
-              return const Card(
+    return StreamBuilder<QuerySnapshot>(
+      stream: _firestore
+          .collection('quiz_results')
+          .orderBy('createdAt', descending: true)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final docs = snapshot.data?.docs ?? [];
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Analytics Card Topik Paling Banyak Salah
+            _buildQuizAnalyticsCard(docs, isDark),
+
+            const Text(
+              'HASIL PRE-TEST & POST-TEST SISWA',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1.1,
+                color: AppTheme.textMuted,
+              ),
+            ),
+            const SizedBox(height: 10),
+
+            if (docs.isEmpty)
+              const Card(
                 child: Padding(
                   padding: EdgeInsets.all(20),
                   child: Center(
@@ -327,7 +334,9 @@ class _TeacherQuizScreenState extends State<TeacherQuizScreen> {
                     ),
                   ),
                 ),
-              );
+              )
+            else
+              ListView.builder(
             }
 
             return ListView.builder(
@@ -432,8 +441,180 @@ class _TeacherQuizScreenState extends State<TeacherQuizScreen> {
               },
             );
           },
+        );
+      },
+    );
+  }
+
+  Widget _buildQuizAnalyticsCard(List<QueryDocumentSnapshot> docs, bool isDark) {
+    if (docs.isEmpty) return const SizedBox.shrink();
+
+    int totalSubmissions = docs.length;
+    int totalScoreSum = 0;
+    int passedCount = 0;
+    int cheatedCount = 0;
+
+    Map<String, List<int>> topicScores = {};
+
+    for (var doc in docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      final score = (data['score'] as num?)?.toInt() ?? 0;
+      final topic = data['materiTitle']?.toString() ?? 'Lainnya';
+      final cheatCount = (data['cheatViolations'] as num?)?.toInt() ?? 0;
+
+      totalScoreSum += score;
+      if (score >= 75) passedCount++;
+      if (cheatCount > 0) cheatedCount++;
+
+      topicScores.putIfAbsent(topic, () => []).add(score);
+    }
+
+    final double avgScore = totalScoreSum / totalSubmissions;
+    final double passRate = (passedCount / totalSubmissions) * 100;
+
+    String hardestTopic = '-';
+    double lowestAvgScore = 100.0;
+
+    topicScores.forEach((topic, scores) {
+      double avg = scores.reduce((a, b) => a + b) / scores.length;
+      if (avg < lowestAvgScore) {
+        lowestAvgScore = avg;
+        hardestTopic = topic;
+      }
+    });
+
+    double errorRate = (100 - lowestAvgScore).clamp(0, 100);
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 20),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      elevation: 2,
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppTheme.primaryTeal.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.analytics_rounded, color: AppTheme.primaryTeal, size: 24),
+                ),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Analitik Kuis & Analisis Topik Sulit',
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        'Rangkuman evaluasi hasil ujian seluruh siswa',
+                        style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                _buildAnalyticsMetric('Rata-Rata Skor', avgScore.toStringAsFixed(1), Icons.assessment_rounded, Colors.blue),
+                const SizedBox(width: 8),
+                _buildAnalyticsMetric('Kelulusan (≥75)', '${passRate.round()}%', Icons.check_circle_rounded, Colors.green),
+                const SizedBox(width: 8),
+                _buildAnalyticsMetric('Kecurangan', '$cheatedCount Siswa', Icons.warning_amber_rounded, AppTheme.accentRed),
+              ],
+            ),
+            const SizedBox(height: 16),
+            const Divider(),
+            const SizedBox(height: 10),
+            if (hardestTopic != '-') ...[
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.amber.shade50,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.amber.shade300),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.report_problem_rounded, color: Colors.amber, size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Topik Paling Banyak Salah: $hardestTopic',
+                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.brown.shade900),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: LinearProgressIndicator(
+                              value: errorRate / 100,
+                              minHeight: 8,
+                              backgroundColor: Colors.amber.shade200,
+                              valueColor: AlwaysStoppedAnimation<Color>(Colors.red.shade700),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          '${errorRate.round()}% Salah',
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.red.shade800),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '💡 Rekomendasi Evaluasi Guru: Tingkat kesalahan siswa pada topik "$hardestTopic" mencapai ${errorRate.round()}%. Disarankan untuk mengulas kembali topik ini saat tatap muka di kelas.',
+                      style: TextStyle(fontSize: 11.5, height: 1.4, color: Colors.brown.shade900),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
         ),
-      ],
+      ),
+    );
+  }
+
+  Widget _buildAnalyticsMetric(String label, String value, IconData icon, Color color) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withValues(alpha: 0.2)),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: color, size: 20),
+            const SizedBox(height: 6),
+            Text(value, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: color)),
+            const SizedBox(height: 2),
+            Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, color: AppTheme.textMuted)),
+          ],
+        ),
+      ),
+    );
+  }
     );
   }
 }
