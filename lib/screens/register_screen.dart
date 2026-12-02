@@ -14,7 +14,6 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController nisnController = TextEditingController();
-  final TextEditingController teacherTokenController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController confirmPasswordController =
@@ -31,13 +30,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     'X TKJ 1',
     'X TKJ 2',
     'X TKJ 3',
-    'Guru TKJ',
   ];
 
   Future<void> register() async {
     final name = nameController.text.trim();
     final nisn = nisnController.text.trim();
-    final teacherToken = teacherTokenController.text.trim();
     final email = emailController.text.trim();
     final password = passwordController.text.trim();
     final confirmPassword = confirmPasswordController.text.trim();
@@ -58,16 +55,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       }
       if (selectedClass == null) {
         showMessage('Silakan pilih kelas.');
-        return;
-      }
-    } else if (selectedRole == 'guru') {
-      if (teacherToken.isEmpty) {
-        showMessage('Kode Lisensi Guru harus diisi.');
-        return;
-      }
-      if (teacherToken.toUpperCase() != 'NETROPIA-GURU-2026' &&
-          teacherToken.toUpperCase() != 'GURU-TKJ') {
-        showMessage('Kode Lisensi Guru salah atau tidak valid.');
         return;
       }
     }
@@ -116,13 +103,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
       await user.updateDisplayName(name);
 
+      // Selalu paksa role 'siswa' pada pendaftaran sisi klien demi keamanan (Aturan 1C)
       final userData = {
         'uid': user.uid,
         'nama': name,
         'email': email,
-        'role': selectedRole,
+        'role': 'siswa',
         'nisn': selectedRole == 'siswa' ? nisn : '-',
-        'kelas': selectedRole == 'siswa' ? (selectedClass ?? 'X TKJ 1') : 'Guru TKJ',
+        'kelas': selectedRole == 'siswa' ? (selectedClass ?? 'X TKJ 1') : 'Pengajar TKJ',
         'photoUrl': '',
         'createdAt': FieldValue.serverTimestamp(),
       };
@@ -134,7 +122,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
       if (!mounted) return;
 
-      showMessage('Pendaftaran berhasil! Silakan masuk ke akun Anda.');
+      if (selectedRole == 'guru') {
+        showMessage('Pendaftaran diajukan! Akun dibuat sebagai Siswa, hubungi Admin Sekolah untuk aktivasi peran Guru.');
+      } else {
+        showMessage('Pendaftaran berhasil! Silakan masuk ke akun Anda.');
+      }
       Navigator.pop(context);
     } on FirebaseAuthException catch (e) {
       String message;
@@ -222,7 +214,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
         ),
         items: classOptions
-            .where((c) => c != 'Guru TKJ')
             .map((c) => DropdownMenuItem(value: c, child: Text(c)))
             .toList(),
         onChanged: (val) {
@@ -233,20 +224,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
     ];
   }
 
-  List<Widget> _buildGuruFields(bool isDark) {
+  List<Widget> _buildGuruInfoBox(bool isDark) {
     if (selectedRole != 'guru') return [];
     return [
-      Text('Kode Lisensi Guru', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: isDark ? Colors.white : AppTheme.textDark)),
-      const SizedBox(height: 6),
-      TextField(
-        controller: teacherTokenController,
-        style: TextStyle(color: isDark ? Colors.white : AppTheme.textDark),
-        decoration: InputDecoration(
-          hintText: 'Contoh: NETROPIA-GURU-2026',
-          prefixIcon: const Icon(Icons.key_rounded, color: AppTheme.primaryBrown, size: 20),
-          filled: true,
-          fillColor: isDark ? const Color(0xFF2E241E) : AppTheme.surfaceCream,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.amber.shade50,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.amber.shade300),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.info_outline_rounded, color: Colors.brown.shade800, size: 22),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Pengajuan Akun Guru: Akun akan dibuat awal sebagai Siswa. Untuk mengaktifkan hak akses Guru, silakan verifikasi ke Admin Sekolah.',
+                style: TextStyle(fontSize: 12, height: 1.4, color: Colors.brown.shade900, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
         ),
       ),
       const SizedBox(height: 16),
@@ -257,7 +255,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void dispose() {
     nameController.dispose();
     nisnController.dispose();
-    teacherTokenController.dispose();
     emailController.dispose();
     passwordController.dispose();
     confirmPasswordController.dispose();
@@ -391,7 +388,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
-                                      'Guru / Pengajar',
+                                      'Ajukan Akun Guru',
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 13,
@@ -429,8 +426,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     // NISN & Kelas (Siswa)
                     ..._buildSiswaFields(isDark),
 
-                    // Kode Lisensi Guru (Guru)
-                    ..._buildGuruFields(isDark),
+                    // Info Pengajuan Guru
+                    ..._buildGuruInfoBox(isDark),
 
                     // Email
                     Text('Email', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: isDark ? Colors.white : AppTheme.textDark)),
