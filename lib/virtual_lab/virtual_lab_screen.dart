@@ -16,23 +16,6 @@ class VirtualLabScreen extends StatelessWidget {
     }
   }
 
-  void _showInfoDialog(BuildContext context, String title) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: Text(title),
-        content: const Text('Fitur simulasi ini siap digunakan untuk praktik laboratorium TKJ.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Tutup'),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;

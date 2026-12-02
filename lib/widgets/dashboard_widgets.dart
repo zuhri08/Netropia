@@ -1,12 +1,5 @@
 import 'package:flutter/material.dart';
-import '../materi/dasar_jaringan/dasar_jaringan_screen.dart';
-import '../materi/ip_address/ip_address_screen.dart';
-import '../materi/k3/k3_screen.dart';
-import '../materi/kabel_jaringan/kabel_jaringan_screen.dart';
-import '../materi/komponen_komputer/komponen_komputer_screen.dart';
-import '../materi/perangkat_jaringan/perangkat_jaringan_screen.dart';
 import '../services/localization_service.dart';
-import '../theme/app_theme.dart';
 import 'home_effects.dart';
 
 /// Label Seksi Dasbor dengan indikator garis cokelat
@@ -38,7 +31,7 @@ Widget buildDashboardSectionLabel(BuildContext context, String text, int index) 
         Expanded(
           child: Container(
             height: 1,
-            color: const Color(0xFFAD8B73).withOpacity(0.18),
+            color: const Color(0xFFAD8B73).withValues(alpha: 0.18),
           ),
         ),
       ],
@@ -198,17 +191,17 @@ Widget buildDashboardFeaturedCard(
           gradient: LinearGradient(
             colors: isDark
                 ? [
-                    Color.alphaBlend(st.accent.withOpacity(0.10), Theme.of(context).cardColor),
-                    Color.alphaBlend(st.accent.withOpacity(0.22), Theme.of(context).cardColor),
+                    Color.alphaBlend(st.accent.withValues(alpha: 0.10), Theme.of(context).cardColor),
+                    Color.alphaBlend(st.accent.withValues(alpha: 0.22), Theme.of(context).cardColor),
                   ]
                 : [Colors.white, st.tint],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          border: Border.all(color: st.accent.withOpacity(0.2)),
+          border: Border.all(color: st.accent.withValues(alpha: 0.2)),
           boxShadow: [
             BoxShadow(
-              color: st.accent.withOpacity(0.2),
+              color: st.accent.withValues(alpha: 0.2),
               blurRadius: 18,
               offset: const Offset(0, 9),
             ),
@@ -220,8 +213,8 @@ Widget buildDashboardFeaturedCard(
             color: Colors.transparent,
             child: InkWell(
               onTap: onTap,
-              splashColor: st.accent.withOpacity(0.15),
-              highlightColor: st.accent.withOpacity(0.06),
+              splashColor: st.accent.withValues(alpha: 0.15),
+              highlightColor: st.accent.withValues(alpha: 0.06),
               child: Padding(
                 padding: const EdgeInsets.all(18),
                 child: Row(
@@ -244,7 +237,7 @@ Widget buildDashboardFeaturedCard(
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: st.accent.withOpacity(0.4),
+                              color: st.accent.withValues(alpha: 0.4),
                               blurRadius: 12,
                               offset: const Offset(0, 6),
                             ),
@@ -323,8 +316,8 @@ Widget buildDashboardFeaturedCard(
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// Kartu Menu Grid Dasbor (2 Kolom)
@@ -355,19 +348,19 @@ Widget buildDashboardMenuCard(
           gradient: LinearGradient(
             colors: isDark
                 ? [
-                    Color.alphaBlend(st.accent.withOpacity(0.08), Theme.of(context).cardColor),
-                    Color.alphaBlend(st.accent.withOpacity(0.18), Theme.of(context).cardColor),
+                    Color.alphaBlend(st.accent.withValues(alpha: 0.08), Theme.of(context).cardColor),
+                    Color.alphaBlend(st.accent.withValues(alpha: 0.18), Theme.of(context).cardColor),
                   ]
                 : [Colors.white, st.tint],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           border: Border.all(
-            color: st.accent.withOpacity(isDark ? 0.30 : 0.22),
+            color: st.accent.withValues(alpha: isDark ? 0.30 : 0.22),
           ),
           boxShadow: [
             BoxShadow(
-              color: st.accent.withOpacity(0.14),
+              color: st.accent.withValues(alpha: 0.14),
               blurRadius: 14,
               offset: const Offset(0, 6),
             ),
@@ -379,8 +372,8 @@ Widget buildDashboardMenuCard(
             color: Colors.transparent,
             child: InkWell(
               onTap: onTap,
-              splashColor: st.accent.withOpacity(0.15),
-              highlightColor: st.accent.withOpacity(0.06),
+              splashColor: st.accent.withValues(alpha: 0.15),
+              highlightColor: st.accent.withValues(alpha: 0.06),
               child: Padding(
                 padding: const EdgeInsets.all(15),
                 child: Column(
@@ -407,7 +400,7 @@ Widget buildDashboardMenuCard(
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: st.accent.withOpacity(0.35),
+                                  color: st.accent.withValues(alpha: 0.35),
                                   blurRadius: 10,
                                   offset: const Offset(0, 4),
                                 ),
@@ -419,7 +412,7 @@ Widget buildDashboardMenuCard(
                         Icon(
                           Icons.arrow_forward_rounded,
                           size: 18,
-                          color: st.accent.withOpacity(0.55),
+                          color: st.accent.withValues(alpha: 0.55),
                         ),
                       ],
                     ),
@@ -452,5 +445,6 @@ Widget buildDashboardMenuCard(
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}

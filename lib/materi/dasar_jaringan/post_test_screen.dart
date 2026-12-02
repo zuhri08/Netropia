@@ -235,18 +235,19 @@ class _PostTestScreenState extends State<PostTestScreen> with WidgetsBindingObse
     if (mounted) {
       Navigator.pushReplacement(
         context,
-      MaterialPageRoute(
-        builder: (context) => PostTestResultScreen(
-          score: _score,
-          correct: _correctCount,
-          wrong: _wrongCount,
-          questions: _questions,
-          answers: _answers,
-          materiId: widget.materiId,
-          materiTitle: widget.materiTitle,
+        MaterialPageRoute(
+          builder: (context) => PostTestResultScreen(
+            score: _score,
+            correct: _correctCount,
+            wrong: _wrongCount,
+            questions: _questions,
+            answers: _answers,
+            materiId: widget.materiId,
+            materiTitle: widget.materiTitle,
+          ),
         ),
-      ),
-    );
+      );
+    }
   }
 
   @override

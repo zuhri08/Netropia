@@ -5,7 +5,6 @@ import '../services/notification_service.dart';
 import '../absensi/attendance_screen.dart';
 import '../materi/materi_screen.dart';
 import '../materi/ebook_list_screen.dart';
-import '../materi/pdf_flipbook_reader_screen.dart';
 import '../kalkulator_subnet/subnet_calculator_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -16,7 +15,6 @@ import '../peminjaman/teacher_borrowing_screen.dart';
 import '../project/project_screen.dart';
 import '../materi/dasar_jaringan/portofolio_screen.dart';
 import '../services/localization_service.dart';
-import '../theme/app_theme.dart';
 import '../teacher/teacher_panel_screen.dart';
 import 'notification_screen.dart';
 import '../widgets/home_effects.dart';
@@ -137,9 +135,28 @@ class DashboardScreen extends StatelessWidget {
                   offset: const Offset(-24, 0),
                   child: Row(
                     children: [
-                      const Icon(
-                        Icons.school_rounded,
-                        size: 28,
+                      Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.12),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        padding: const EdgeInsets.all(2),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: Image.asset(
+                            'assets/icon/app_icon.png',
+                            fit: BoxFit.contain,
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 10),
                       Text(
