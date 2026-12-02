@@ -185,7 +185,7 @@ class _PostTestScreenState extends State<PostTestScreen> with WidgetsBindingObse
     }
   }
 
-  void _showResult() {
+  Future<void> _showResult() async {
     if (_isSubmitted) return;
     _isSubmitted = true;
     _timer?.cancel();
@@ -200,7 +200,8 @@ class _PostTestScreenState extends State<PostTestScreen> with WidgetsBindingObse
 
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
-      FirebaseFirestore.instance.collection('users').doc(user.uid).get().then((userDoc) {
+      try {
+        final userDoc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
         String namaSiswa = user.displayName ?? 'Siswa';
         String nisn = '-';
         String kelas = 'X TKJ 1';
@@ -211,7 +212,7 @@ class _PostTestScreenState extends State<PostTestScreen> with WidgetsBindingObse
           kelas = uData['kelas'] ?? kelas;
         }
 
-        FirebaseFirestore.instance.collection('quiz_results').add({
+        await FirebaseFirestore.instance.collection('quiz_results').add({
           'materiId': widget.materiId,
           'materiTitle': widget.materiTitle,
           'testType': 'post_test',
@@ -225,14 +226,15 @@ class _PostTestScreenState extends State<PostTestScreen> with WidgetsBindingObse
           'cheatViolations': _cheatViolations,
           'hasCheated': _cheatViolations > 0,
           'createdAt': FieldValue.serverTimestamp(),
-        }).catchError((e) {
-          debugPrint('Error saving quiz result to Firestore: $e');
         });
-      });
+      } catch (e) {
+        debugPrint('Error saving quiz result to Firestore: $e');
+      }
     }
 
-    Navigator.pushReplacement(
-      context,
+    if (mounted) {
+      Navigator.pushReplacement(
+        context,
       MaterialPageRoute(
         builder: (context) => PostTestResultScreen(
           score: _score,
