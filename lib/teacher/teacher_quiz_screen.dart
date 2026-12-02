@@ -612,6 +612,4 @@ class _TeacherQuizScreenState extends State<TeacherQuizScreen> {
       ),
     );
   }
-    );
-  }
 }

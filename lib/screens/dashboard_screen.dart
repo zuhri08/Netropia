@@ -911,7 +911,7 @@ class DashboardScreen extends StatelessWidget {
                     fontSize: 11.5,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.0,
-                    color: _cardSub(context),
+                    color: Theme.of(context).brightness == Brightness.dark ? Colors.white70 : const Color(0xFF8A7366),
                   ),
                 ),
                 const SizedBox(width: 10),
