@@ -337,13 +337,10 @@ class _TeacherQuizScreenState extends State<TeacherQuizScreen> {
               )
             else
               ListView.builder(
-            }
-
-            return ListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: docs.length,
-              itemBuilder: (context, index) {
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: docs.length,
+                itemBuilder: (context, index) {
                 final data = docs[index].data() as Map<String, dynamic>;
                 final namaSiswa = data['namaSiswa'] ?? 'Siswa';
                 final kelas = data['kelas'] ?? '-';

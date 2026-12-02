@@ -1241,7 +1241,8 @@ class DashboardScreen extends StatelessWidget {
 
   /// Tile menu guru: ikon berwarna di kiri + label, latar putih -> krem.
   Widget _teacherTile(BuildContext context, _TeacherAction action, int order) {
-    final st = _menuStyles[action.style % _menuStyles.length];
+    final st = kDashboardMenuStyles[action.style % kDashboardMenuStyles.length];
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     return FadeSlideIn(
       delay: Duration(milliseconds: 380 + order * 70),
@@ -1254,7 +1255,12 @@ class DashboardScreen extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             gradient: LinearGradient(
-              colors: _cardBg(context, st),
+              colors: isDark
+                  ? [
+                      Color.alphaBlend(st.accent.withOpacity(0.10), Theme.of(context).cardColor),
+                      Color.alphaBlend(st.accent.withOpacity(0.22), Theme.of(context).cardColor),
+                    ]
+                  : [Colors.white, st.tint],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -1307,7 +1313,7 @@ class DashboardScreen extends StatelessWidget {
                           fontSize: 12,
                           height: 1.15,
                           fontWeight: FontWeight.w700,
-                          color: _cardTitle(context),
+                          color: isDark ? Colors.white : const Color(0xFF4A3428),
                         ),
                       ),
                     ),
@@ -1320,14 +1326,6 @@ class DashboardScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-class _MenuStyle {
-  final Color accent;
-  final Color accentLight;
-  final Color tint;
-
-  const _MenuStyle(this.accent, this.accentLight, this.tint);
 }
 
 class _TeacherAction {

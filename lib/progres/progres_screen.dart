@@ -636,7 +636,7 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
   Widget _buildModuleProgressList(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
-      children: _modulesInfo.asMap().entries.map((entry) {
+      children: _modulesInfo.asMap().entries.map<Widget>((entry) {
         final mod = entry.value;
         final index = entry.key;
         final accent = kAccentPalette[index % kAccentPalette.length];
@@ -723,7 +723,7 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
-                        children: _featureTypes.map((feat) {
+                        children: _featureTypes.map<Widget>((feat) {
                           final featKey = feat['key'] as String;
                           final isDone = details[featKey] ?? false;
 
@@ -797,7 +797,7 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
 
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
-      children: _activities.asMap().entries.map((entry) {
+      children: _activities.asMap().entries.map<Widget>((entry) {
         final act = entry.value;
         final index = entry.key;
         final accent = kAccentPalette[index % kAccentPalette.length];
@@ -863,7 +863,7 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
       crossAxisSpacing: 12,
       mainAxisSpacing: 12,
       childAspectRatio: 1.1,
-      children: badges.asMap().entries.map((entry) {
+      children: badges.asMap().entries.map<Widget>((entry) {
         final badge = entry.value;
         final index = entry.key;
         final unlocked = badge['unlocked'] as bool;
@@ -958,7 +958,7 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
         }
 
         return Column(
-          children: docs.asMap().entries.map((entry) {
+          children: docs.asMap().entries.map<Widget>((entry) {
             final index = entry.key;
             final doc = entry.value;
             final data = doc.data();
@@ -1057,33 +1057,6 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
           }).toList(),
         );
       },
-    );
-  }
-                    fontSize: 14,
-                    color: isDark ? Colors.white : AppTheme.textDark,
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppTheme.accentAmber.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  r['xp'] as String,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 11.5,
-                    color: AppTheme.accentAmber,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          ),
-        );
-      }).toList(),
     );
   }
 }
