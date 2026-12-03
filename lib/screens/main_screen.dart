@@ -6,9 +6,9 @@ import '../virtual_lab/virtual_lab_screen.dart';
 import '../profile/profile_screen.dart';
 import '../widgets/magic_nav_bar.dart';
 import '../widgets/ai_fly_effect.dart';
-import '../services/localization_service.dart';
 import '../services/settings_service.dart';
 import '../services/progress_service.dart';
+import '../services/quiz_result_service.dart';
 
 class MainScreen extends StatefulWidget {
   final String username;
@@ -70,6 +70,7 @@ class _MainScreenState extends State<MainScreen> {
   Future<void> _initStreak() async {
     await ProgressService().restoreCloudProgress();
     await SettingsService().checkAndUpdateStreak();
+    QuizResultService().processPendingQueue();
   }
 
   @override

@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../../data/quiz_data.dart';
 import '../../services/progress_service.dart';
+import '../../services/quiz_result_service.dart';
 import '../../theme/app_theme.dart';
 
 class PostTestScreen extends StatefulWidget {
@@ -198,41 +199,26 @@ class _PostTestScreenState extends State<PostTestScreen> with WidgetsBindingObse
       type: 'post_test',
     );
 
-    final user = FirebaseAuth.instance.currentUser;
-    if (user != null) {
-      try {
-        final userDoc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
-        String namaSiswa = user.displayName ?? 'Siswa';
-        String nisn = '-';
-        String kelas = 'X TKJ 1';
-        if (userDoc.exists) {
-          final uData = userDoc.data()!;
-          namaSiswa = uData['nama'] ?? uData['namaSiswa'] ?? namaSiswa;
-          nisn = uData['nisn'] ?? nisn;
-          kelas = uData['kelas'] ?? kelas;
-        }
-
-        await FirebaseFirestore.instance.collection('quiz_results').add({
-          'materiId': widget.materiId,
-          'materiTitle': widget.materiTitle,
-          'testType': 'post_test',
-          'siswaId': user.uid,
-          'namaSiswa': namaSiswa,
-          'nisn': nisn,
-          'kelas': kelas,
-          'score': _score,
-          'correctCount': _correctCount,
-          'wrongCount': _wrongCount,
-          'cheatViolations': _cheatViolations,
-          'hasCheated': _cheatViolations > 0,
-          'createdAt': FieldValue.serverTimestamp(),
-        });
-      } catch (e) {
-        debugPrint('Error saving quiz result to Firestore: $e');
-      }
-    }
+    final status = await QuizResultService().saveResult(
+      materiId: widget.materiId,
+      materiTitle: widget.materiTitle,
+      testType: 'post_test',
+      score: _score,
+      correctCount: _correctCount,
+      wrongCount: _wrongCount,
+      cheatViolations: _cheatViolations,
+      hasCheated: _cheatViolations > 0,
+    );
 
     if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(status.message),
+          backgroundColor: status.isQueued ? Colors.orange : Colors.green,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
