@@ -68,8 +68,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await LocalNotificationService().scheduleDailyReminder(
         hour: picked.hour,
         minute: picked.minute,
-        title: 'Pengingat Belajar Netropia 🔥',
-        body: 'Waktunya belajar! Selesaikan materi TKJ dan jaga streak belajar kamu hari ini.',
+        title: localizationService.isEnglish ? 'Netropia Learning Reminder 🔥' : 'Pengingat Belajar Netropia 🔥',
+        body: localizationService.isEnglish
+            ? 'Time to study! Complete TKJ modules and maintain your learning streak today.'
+            : 'Waktunya belajar! Selesaikan materi TKJ dan jaga streak belajar kamu hari ini.',
       );
 
       setState(() {
@@ -211,24 +213,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: const Text('Edit Email Akun'),
+        title: Text(localizationService.isEnglish ? 'Edit Account Email' : 'Edit Email Akun'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Masukkan email baru kamu. Tautan verifikasi akan dikirim ke email tersebut.', style: TextStyle(fontSize: 12.5, color: AppTheme.textMuted)),
+            Text(
+              localizationService.isEnglish
+                  ? 'Enter your new email address. A verification link will be sent to it.'
+                  : 'Masukkan email baru kamu. Tautan verifikasi akan dikirim ke email tersebut.',
+              style: const TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
+            ),
             const SizedBox(height: 12),
             TextField(
               controller: emailController,
               keyboardType: TextInputType.emailAddress,
               decoration: InputDecoration(
-                labelText: 'Email Baru',
+                labelText: localizationService.isEnglish ? 'New Email' : 'Email Baru',
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(localizationService.translate('cancel')),
+          ),
           ElevatedButton(
             onPressed: () async {
               final newEmail = emailController.text.trim();
@@ -238,19 +248,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   if (mounted) {
                     Navigator.pop(context);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Email verifikasi dikirim ke $newEmail.'), behavior: SnackBarBehavior.floating),
+                      SnackBar(
+                        content: Text(localizationService.isEnglish
+                            ? 'Verification email sent to $newEmail.'
+                            : 'Email verifikasi dikirim ke $newEmail.'),
+                        behavior: SnackBarBehavior.floating,
+                      ),
                     );
                   }
                 } catch (e) {
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Gagal memperbarui email: $e'), behavior: SnackBarBehavior.floating),
+                      SnackBar(
+                        content: Text(localizationService.isEnglish
+                            ? 'Failed to update email: $e'
+                            : 'Gagal memperbarui email: $e'),
+                        behavior: SnackBarBehavior.floating,
+                      ),
                     );
                   }
                 }
               }
             },
-            child: const Text('Kirim Verifikasi'),
+            child: Text(localizationService.isEnglish ? 'Send Verification' : 'Kirim Verifikasi'),
           ),
         ],
       ),
@@ -264,10 +284,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: const Text('Ubah Password'),
-        content: Text('Tautan reset password akan dikirimkan ke email terdaftar (${user?.email ?? "-"}). Apakah kamu yakin?'),
+        title: Text(localizationService.translate('change_password')),
+        content: Text(localizationService.isEnglish
+            ? 'A password reset link will be sent to (${user?.email ?? "-"}). Are you sure?'
+            : 'Tautan reset password akan dikirimkan ke email terdaftar (${user?.email ?? "-"}). Apakah kamu yakin?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(localizationService.translate('cancel')),
+          ),
           ElevatedButton(
             onPressed: () async {
               if (user?.email != null) {
@@ -275,12 +300,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 if (mounted) {
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Email reset password berhasil dikirim! Silakan cek email kamu.'), behavior: SnackBarBehavior.floating),
+                    SnackBar(
+                      content: Text(localizationService.isEnglish
+                          ? 'Password reset email sent! Check your inbox.'
+                          : 'Email reset password berhasil dikirim! Silakan cek email kamu.'),
+                      behavior: SnackBarBehavior.floating,
+                    ),
                   );
                 }
               }
             },
-            child: const Text('Kirim Email Reset'),
+            child: Text(localizationService.isEnglish ? 'Send Reset Email' : 'Kirim Email Reset'),
           ),
         ],
       ),
@@ -295,7 +325,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         return Scaffold(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           appBar: AppBar(
-            title: const Text('Pengaturan', style: TextStyle(fontWeight: FontWeight.bold)),
+            title: Text(localizationService.translate('settings'), style: const TextStyle(fontWeight: FontWeight.bold)),
             backgroundColor: AppTheme.primaryBrown,
             foregroundColor: Colors.white,
             elevation: 0,
@@ -304,27 +334,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
             padding: const EdgeInsets.fromLTRB(18, 18, 18, 50),
             children: [
               _buildSettingsGroup(
-                title: 'AKUN',
+                title: localizationService.translate('account').toUpperCase(),
                 items: [
-                  _buildSettingsItem(Icons.person_outline_rounded, 'Edit Nama', onTap: () {
+                  _buildSettingsItem(Icons.person_outline_rounded, localizationService.translate('edit_name'), onTap: () {
                     final user = FirebaseAuth.instance.currentUser;
                     Navigator.push(context, MaterialPageRoute(builder: (context) => EditProfileScreen(username: user?.displayName ?? "", role: "Siswa")));
                   }),
-                  _buildSettingsItem(Icons.camera_alt_outlined, 'Edit Foto', onTap: () {
+                  _buildSettingsItem(Icons.camera_alt_outlined, localizationService.translate('edit_photo'), onTap: () {
                     final user = FirebaseAuth.instance.currentUser;
                     Navigator.push(context, MaterialPageRoute(builder: (context) => EditProfileScreen(username: user?.displayName ?? "", role: "Siswa")));
                   }),
-                  _buildSettingsItem(Icons.email_outlined, 'Edit Email', onTap: _showEditEmailDialog),
-                  _buildSettingsItem(Icons.lock_outline_rounded, 'Ubah Password', onTap: _showChangePasswordDialog),
+                  _buildSettingsItem(Icons.email_outlined, localizationService.translate('edit_email'), onTap: _showEditEmailDialog),
+                  _buildSettingsItem(Icons.lock_outline_rounded, localizationService.translate('change_password'), onTap: _showChangePasswordDialog),
                 ],
               ),
               const SizedBox(height: 22),
               _buildSettingsGroup(
-                title: 'PREFERENSI',
+                title: localizationService.translate('preferences').toUpperCase(),
                 items: [
                   _buildSettingsItem(
                     Icons.notifications_none_rounded,
-                    'Notifikasi',
+                    localizationService.translate('notifications'),
                     onTap: () {
                       Navigator.push(
                         context,
@@ -339,7 +369,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     builder: (context, child) {
                       return _buildSettingsItem(
                         themeManager.isDarkMode ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
-                        'Dark Mode',
+                        localizationService.translate('dark_mode'),
                         trailing: Switch(
                           value: themeManager.isDarkMode,
                           activeColor: AppTheme.primaryBrown,
@@ -353,7 +383,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     builder: (context, child) {
                       return _buildSettingsItem(
                         Icons.language_rounded,
-                        'Bahasa',
+                        localizationService.translate('language'),
                         subtitle: localizationService.currentLanguage == 'en' ? 'English' : 'Bahasa Indonesia',
                         onTap: _selectLanguage,
                       );
@@ -363,11 +393,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 22),
               _buildSettingsGroup(
-                title: 'PEMBELAJARAN',
+                title: localizationService.translate('learning').toUpperCase(),
                 items: [
                   _buildSettingsItem(
                     Icons.alarm_rounded,
-                    'Pengingat Belajar',
+                    localizationService.translate('learning_reminder'),
                     subtitle: _reminderTime,
                     trailing: Switch(
                       value: _isReminderEnabled,
@@ -386,23 +416,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   _buildSettingsItem(
                     Icons.track_changes_rounded,
-                    'Target Belajar Harian',
-                    subtitle: '$_dailyTarget menit per hari',
+                    localizationService.translate('daily_target'),
+                    subtitle: localizationService.isEnglish ? '$_dailyTarget minutes per day' : '$_dailyTarget menit per hari',
                     onTap: _setDailyTarget,
                   ),
                   _buildSettingsItem(
                     Icons.local_fire_department_rounded,
-                    'Streak Belajar',
-                    subtitle: '$_streakCount Hari Berturut-turut',
+                    localizationService.translate('streak'),
+                    subtitle: '$_streakCount ${localizationService.translate("streak_days")}',
                     titleColor: AppTheme.accentAmber,
                   ),
                 ],
               ),
               const SizedBox(height: 22),
               _buildSettingsGroup(
-                title: 'KEAMANAN',
+                title: localizationService.translate('security').toUpperCase(),
                 items: [
-                  _buildSettingsItem(Icons.logout_rounded, 'Keluar dari Akun', titleColor: AppTheme.accentRed, onTap: _showLogoutDialog),
+                  _buildSettingsItem(Icons.logout_rounded, localizationService.translate('logout'), titleColor: AppTheme.accentRed, onTap: _showLogoutDialog),
                 ],
               ),
               const SizedBox(height: 40),
