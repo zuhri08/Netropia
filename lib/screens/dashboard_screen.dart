@@ -83,6 +83,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
     'kabel_jaringan': 'Kabel Jaringan',
   };
 
+  String _getModuleTitle(String id) {
+    if (localizationService.isEnglish) {
+      switch (id) {
+        case 'k3':
+          return 'Material';
+        case 'komponen_komputer':
+          return 'Computer Hardware';
+        case 'perangkat_jaringan':
+          return 'Network Devices';
+        case 'dasar_jaringan':
+          return 'Networking Basics';
+        case 'ip_address':
+          return 'IP Address & Subnetting';
+        case 'kabel_jaringan':
+          return 'Network Cabling';
+        default:
+          return id;
+      }
+    }
+    return _moduleTitles[id] ?? id;
+  }
+
   late Future<_Learning> _learning;
   late Future<int> _streak;
   late Future<int> _unread;
@@ -523,7 +545,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
         final title = allDone
             ? (_en ? 'All modules completed' : 'Semua modul selesai')
-            : (_moduleTitles[id] ?? id);
+            : _getModuleTitle(id);
         final subtitle = _en
             ? 'Module ${current + 1} of ${ids.length}'
             : 'Modul ${current + 1} dari ${ids.length}';
@@ -1114,22 +1136,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     color: _brownDeep, size: 24),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Panel Utama Guru',
-                      style: TextStyle(
+                      _en ? 'Teacher Panel' : 'Panel Utama Guru',
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
-                      'Pusat kelola pembelajaran & fasilitas TKJ',
-                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                      _en ? 'TKJ learning & facility management hub' : 'Pusat kelola pembelajaran & fasilitas TKJ',
+                      style: const TextStyle(color: Colors.white70, fontSize: 12),
                     ),
                   ],
                 ),
@@ -1138,17 +1160,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           const SizedBox(height: 18),
           group(_en ? 'Lessons' : 'Kelola pembelajaran', [
-            _teacherChip(Icons.assignment_add, 'Kelola Tugas', () => _go(panel('tugas'))),
-            _teacherChip(Icons.quiz_rounded, 'Kelola Kuis', () => _go(panel('quiz'))),
-            _teacherChip(Icons.note_add_rounded, 'Buat Materi', () => _go(panel('materi'))),
-            _teacherChip(Icons.campaign_rounded, 'Pengumuman', () => _go(panel('pengumuman'))),
+            _teacherChip(Icons.assignment_add, _en ? 'Manage Tasks' : 'Kelola Tugas', () => _go(panel('tugas'))),
+            _teacherChip(Icons.quiz_rounded, _en ? 'Manage Quizzes' : 'Kelola Kuis', () => _go(panel('quiz'))),
+            _teacherChip(Icons.note_add_rounded, _en ? 'Create Material' : 'Buat Materi', () => _go(panel('materi'))),
+            _teacherChip(Icons.campaign_rounded, _en ? 'Announcements' : 'Pengumuman', () => _go(panel('pengumuman'))),
           ]),
           const SizedBox(height: 16),
           group(_en ? 'Class & lab' : 'Kelola kelas & lab TKJ', [
-            _teacherChip(Icons.rate_review_rounded, 'Ulasan & Refleksi', () => _go(panel('refleksi'))),
-            _teacherChip(Icons.assessment_rounded, 'Rekap & Apresiasi', () => _go(panel('rekap'))),
-            _teacherChip(Icons.qr_code_2_rounded, 'Absensi QR', () => _go(const TeacherAttendanceScreen())),
-            _teacherChip(Icons.inventory_2_rounded, 'Persetujuan Alat', () => _go(const TeacherBorrowingScreen())),
+            _teacherChip(Icons.rate_review_rounded, _en ? 'Reviews & Reflection' : 'Ulasan & Refleksi', () => _go(panel('refleksi'))),
+            _teacherChip(Icons.assessment_rounded, _en ? 'Gradebook & Feedback' : 'Rekap & Apresiasi', () => _go(panel('rekap'))),
+            _teacherChip(Icons.qr_code_2_rounded, _en ? 'QR Attendance' : 'Absensi QR', () => _go(const TeacherAttendanceScreen())),
+            _teacherChip(Icons.inventory_2_rounded, _en ? 'Tool Approvals' : 'Persetujuan Alat', () => _go(const TeacherBorrowingScreen())),
           ]),
         ],
       ),
