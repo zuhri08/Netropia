@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../../services/localization_service.dart';
 
 class K3MateriScreen extends StatefulWidget {
   final int index;
@@ -505,7 +506,7 @@ class _K3MateriScreenState extends State<K3MateriScreen> {
             borderRadius: BorderRadius.circular(6),
           ),
           child: Text(
-            page.number,
+            localizationService.isEnglish ? page.number.replaceFirst('MATERI', 'LESSON') : page.number,
             style: const TextStyle(
               color: Colors.white,
               fontSize: 10,
@@ -601,11 +602,13 @@ class _K3MateriScreenState extends State<K3MateriScreen> {
           const SizedBox(height: 16),
           const Divider(height: 1, color: Color(0xFFE7ECEF)),
           const SizedBox(height: 10),
-          const Center(
+          Center(
             child: Text(
-              'Pahami konsep • Amati lingkungan • Terapkan dengan aman',
+              localizationService.isEnglish
+                  ? 'Understand concepts • Observe environment • Apply safely'
+                  : 'Pahami konsep • Amati lingkungan • Terapkan dengan aman',
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 color: Color(0xFF78909C),
                 fontSize: 10,
               ),
@@ -729,9 +732,9 @@ class _K3MateriScreenState extends State<K3MateriScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Intinya',
-                  style: TextStyle(
+                Text(
+                  localizationService.isEnglish ? 'Key Takeaway' : 'Intinya',
+                  style: const TextStyle(
                     color: Color(0xFF17447E),
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -782,7 +785,7 @@ class _K3MateriScreenState extends State<K3MateriScreen> {
                 child: OutlinedButton.icon(
                   onPressed: () => _goToPage(_currentPage - 1),
                   icon: const Icon(Icons.arrow_back_rounded, size: 17),
-                  label: const Text('Sebelumnya'),
+                  label: Text(localizationService.isEnglish ? 'Previous' : 'Sebelumnya'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: _primary,
                     side: const BorderSide(color: _primary),
@@ -805,7 +808,9 @@ class _K3MateriScreenState extends State<K3MateriScreen> {
                       : Icons.arrow_forward_rounded,
                   size: 17,
                 ),
-                label: Text(isLast ? 'Selesai' : 'Berikutnya'),
+                label: Text(isLast
+                    ? (localizationService.isEnglish ? 'Finish' : 'Selesai')
+                    : (localizationService.isEnglish ? 'Next' : 'Berikutnya')),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _primary,
                   foregroundColor: Colors.white,

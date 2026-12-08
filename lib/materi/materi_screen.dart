@@ -98,7 +98,9 @@ class MateriScreen extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
-                                '${materi.length} MODUL • BERTAHAP',
+                                localizationService.isEnglish
+                                    ? '${materi.length} MODULES • STEP BY STEP'
+                                    : '${materi.length} MODUL • BERTAHAP',
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 10,
@@ -108,9 +110,9 @@ class MateriScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 12),
-                            const Text(
-                              'Modul Pembelajaran',
-                              style: TextStyle(
+                            Text(
+                              localizationService.translate('learning_module'),
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 24,
                                 fontWeight: FontWeight.w800,
@@ -118,7 +120,9 @@ class MateriScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              'Pelajari konsep TKJ secara bertahap melalui pembelajaran yang interaktif.',
+                              localizationService.isEnglish
+                                  ? 'Learn TKJ concepts step by step through interactive learning.'
+                                  : 'Pelajari konsep TKJ secara bertahap melalui pembelajaran yang interaktif.',
                               style: TextStyle(
                                 color: Colors.white.withOpacity(0.9),
                                 fontSize: 13,
@@ -131,13 +135,18 @@ class MateriScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 24),
 
-                    _sectionLabel(context, isDark, 'JALUR BELAJAR', 120),
+                    _sectionLabel(
+                      context,
+                      isDark,
+                      localizationService.isEnglish ? 'LEARNING PATHWAY' : 'JALUR BELAJAR',
+                      120,
+                    ),
                     const SizedBox(height: 4),
-                    const FadeSlideIn(
-                      delay: Duration(milliseconds: 160),
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 160),
                       child: Text(
-                        'Mulai dari materi dasar kemudian lanjutkan ke materi berikutnya.',
-                        style: TextStyle(
+                        localizationService.translate('start_materi_desc'),
+                        style: const TextStyle(
                           color: AppTheme.textMuted,
                           fontSize: 12,
                         ),

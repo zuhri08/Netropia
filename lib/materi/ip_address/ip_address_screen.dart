@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../services/localization_service.dart';
 import '../materi_detail_layout.dart';
 
 class IpAddressScreen extends StatelessWidget {
@@ -6,9 +7,9 @@ class IpAddressScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MateriDetailLayout(
-      title: 'IP Address',
-      themeColor: Color(0xFFAD8B73),
+    return MateriDetailLayout(
+      title: localizationService.translate('materi_ip_title'),
+      themeColor: const Color(0xFFAD8B73),
     );
   }
 }

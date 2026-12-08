@@ -331,7 +331,7 @@ class _MateriDetailLayoutState extends State<MateriDetailLayout> {
               crossAxisCount: crossAxisCount,
               crossAxisSpacing: 8,
               mainAxisSpacing: 10,
-              mainAxisExtent: 82,
+              mainAxisExtent: 88,
             ),
             itemCount: menuItems.length,
             itemBuilder: (context, index) {
@@ -566,22 +566,14 @@ class _MateriDetailLayoutState extends State<MateriDetailLayout> {
   }
 
   String _getMateriId() {
-    switch (widget.title) {
-      case 'K3':
-        return 'k3';
-      case 'Komponen Komputer':
-        return 'komponen_komputer';
-      case 'Perangkat Jaringan':
-        return 'perangkat_jaringan';
-      case 'Dasar Jaringan':
-        return 'dasar_jaringan';
-      case 'IP Address':
-        return 'ip_address';
-      case 'Kabel Jaringan':
-        return 'kabel_jaringan';
-      default:
-        return 'k3';
-    }
+    final t = widget.title.toLowerCase();
+    if (t.contains('k3') || t.contains('ohs') || t.contains('safety')) return 'k3';
+    if (t.contains('komponen') || t.contains('hardware') || t.contains('komputer')) return 'komponen_komputer';
+    if (t.contains('perangkat') || t.contains('device')) return 'perangkat_jaringan';
+    if (t.contains('dasar') || t.contains('basics') || t.contains('networking')) return 'dasar_jaringan';
+    if (t.contains('ip') || t.contains('address')) return 'ip_address';
+    if (t.contains('kabel') || t.contains('cabling') || t.contains('cable')) return 'kabel_jaringan';
+    return 'k3';
   }
 
   Widget _buildProgressSection(bool isDark) {
@@ -657,6 +649,12 @@ class _MateriDetailLayoutState extends State<MateriDetailLayout> {
   }
 
   Widget _buildMotivationSection(bool isDark) {
+    final bool en = localizationService.isEnglish;
+    final motivationText = en
+        ? '“Never stop learning, because life never stops teaching.”'
+        : '“$_currentMotivation”';
+    final captionText = en ? '- Today\'s Motivation -' : '- Motivasi Hari Ini -';
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
@@ -676,7 +674,7 @@ class _MateriDetailLayoutState extends State<MateriDetailLayout> {
           ),
           const SizedBox(height: 6),
           Text(
-            '“$_currentMotivation”',
+            motivationText,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13,
@@ -686,9 +684,9 @@ class _MateriDetailLayoutState extends State<MateriDetailLayout> {
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            '- Motivasi Hari Ini -',
-            style: TextStyle(
+          Text(
+            captionText,
+            style: const TextStyle(
               fontSize: 10.5,
               fontWeight: FontWeight.bold,
               color: AppTheme.textMuted,
