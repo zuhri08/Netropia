@@ -35,7 +35,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   Future<void> _checkLoginStatus() async {
     // beri waktu animasi logo selesai
-    await Future.delayed(const Duration(milliseconds: 4400));
+    await Future.delayed(const Duration(milliseconds: 1500));
     if (!mounted) return;
 
     final User? user = FirebaseAuth.instance.currentUser;

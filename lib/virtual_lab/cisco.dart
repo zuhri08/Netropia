@@ -762,7 +762,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF0B1726),
+      backgroundColor: Colors.white,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
@@ -786,14 +786,14 @@ class _SimulatorPageState extends State<SimulatorPage> {
                   children: [
                     Icon(
                       cable.icon,
-                      color: Colors.cyanAccent,
+                      color: const Color(0xFFAD8B73),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         '${isSource ? 'Port sumber' : 'Port tujuan'} • ${device.name}',
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: Color(0xFF5C3D2E),
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
@@ -805,7 +805,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
                 Text(
                   'Kabel: ${cable.label}',
                   style: const TextStyle(
-                    color: Colors.white60,
+                    color: Color(0xFF7F6B5D),
                     fontSize: 12,
                   ),
                 ),
@@ -823,12 +823,12 @@ class _SimulatorPageState extends State<SimulatorPage> {
                         bottom: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF122235),
+                        color: const Color(0xFFFFFBE9),
                         borderRadius:
                         BorderRadius.circular(14),
                         border: Border.all(
                           color: compatible
-                              ? Colors.white12
+                              ? const Color(0xFFAD8B73).withOpacity(0.3)
                               : Colors.red.withOpacity(.18),
                         ),
                       ),
@@ -1419,7 +1419,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF0B1726),
+      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(28),
@@ -1447,14 +1447,14 @@ class _SimulatorPageState extends State<SimulatorPage> {
                     children: [
                       Icon(
                         device.type.icon,
-                        color: Colors.cyanAccent,
+                        color: const Color(0xFFAD8B73),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'Config ${device.name}',
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: Color(0xFF5C3D2E),
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
                           ),
@@ -1465,7 +1465,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
                             () => Navigator.pop(context),
                         icon: const Icon(
                           Icons.close,
-                          color: Colors.white70,
+                          color: Color(0xFF7F6B5D),
                         ),
                       ),
                     ],
@@ -1501,7 +1501,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
                     padding:
                     const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF122235),
+                      color: const Color(0xFFFFFBE9),
                       borderRadius:
                       BorderRadius.circular(14),
                     ),
@@ -1688,7 +1688,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
     final result = await showModalBottomSheet<
         List<int>>(
       context: context,
-      backgroundColor: const Color(0xFF0B1726),
+      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(26),
@@ -1709,7 +1709,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
                     const Text(
                       'Ping Test',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: Color(0xFF5C3D2E),
                         fontSize: 20,
                         fontWeight:
                         FontWeight.bold,
@@ -1760,6 +1760,10 @@ class _SimulatorPageState extends State<SimulatorPage> {
                         label: const Text(
                           'Jalankan Ping',
                         ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFAD8B73),
+                          foregroundColor: Colors.white,
+                        ),
                       ),
                     ),
                   ],
@@ -1796,16 +1800,16 @@ class _SimulatorPageState extends State<SimulatorPage> {
     return DropdownButtonFormField<int>(
       value: value,
       dropdownColor:
-      const Color(0xFF16293E),
+      const Color(0xFFFFFBE9),
       decoration: InputDecoration(
         labelText: label,
         labelStyle:
         const TextStyle(
-          color: Colors.cyanAccent,
+          color: Color(0xFFAD8B73),
         ),
         filled: true,
         fillColor:
-        const Color(0xFF122235),
+        const Color(0xFFFFFBE9),
         border: OutlineInputBorder(
           borderRadius:
           BorderRadius.circular(14),
@@ -2520,17 +2524,17 @@ class _SimulatorPageState extends State<SimulatorPage> {
         horizontal: 6,
       ),
       decoration: BoxDecoration(
-        color: const Color(0xEE0B1726),
+        color: Colors.white.withOpacity(0.95),
         borderRadius:
         BorderRadius.circular(18),
         border: Border.all(
-          color: Colors.white12,
+          color: const Color(0xFFAD8B73).withOpacity(0.3),
         ),
         boxShadow: const [
           BoxShadow(
-            color: Colors.black54,
-            blurRadius: 15,
-            offset: Offset(0, 6),
+            color: Colors.black12,
+            blurRadius: 10,
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -2671,7 +2675,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
               Icon(
                 icon,
                 size: 20,
-                color: Colors.cyanAccent,
+                color: const Color(0xFFAD8B73),
               ),
               const SizedBox(height: 3),
               Text(
@@ -2681,7 +2685,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
                 TextOverflow.ellipsis,
                 style:
                 const TextStyle(
-                  color: Colors.white70,
+                  color: Color(0xFF5C3D2E),
                   fontSize: 9,
                   fontWeight:
                   FontWeight.w600,
@@ -2701,125 +2705,92 @@ class _SimulatorPageState extends State<SimulatorPage> {
   void _openCablePicker() {
     showModalBottomSheet(
       context: context,
-      backgroundColor:
-      const Color(0xFF0B1726),
-      shape:
-      const RoundedRectangleBorder(
-        borderRadius:
-        BorderRadius.vertical(
+      backgroundColor: Colors.white,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
           top: Radius.circular(28),
         ),
       ),
       builder: (context) {
         return SafeArea(
           child: Padding(
-            padding:
-            const EdgeInsets.all(18),
-            child: Column(
-              mainAxisSize:
-              MainAxisSize.min,
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Pilih Jenis Kabel',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight:
-                    FontWeight.bold,
+            padding: const EdgeInsets.all(18),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Pilih Jenis Kabel',
+                    style: TextStyle(
+                      color: Color(0xFF5C3D2E),
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 14),
-                ...CableType.values.map(
-                      (cable) {
-                    final active =
-                        selectedCable ==
-                            cable;
+                  const SizedBox(height: 14),
+                  ...CableType.values.map(
+                    (cable) {
+                      final active = selectedCable == cable;
 
-                    return Container(
-                      margin:
-                      const EdgeInsets
-                          .only(
-                        bottom: 8,
-                      ),
-                      decoration:
-                      BoxDecoration(
-                        color: active
-                            ? const Color(
-                          0xFF123F5D,
-                        )
-                            : const Color(
-                          0xFF122235,
-                        ),
-                        borderRadius:
-                        BorderRadius
-                            .circular(14),
-                        border:
-                        Border.all(
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        decoration: BoxDecoration(
                           color: active
-                              ? Colors.cyanAccent
-                              : Colors.white10,
-                        ),
-                      ),
-                      child: ListTile(
-                        leading: Icon(
-                          cable.icon,
-                          color: Colors
-                              .cyanAccent,
-                        ),
-                        title: Text(
-                          cable.label,
-                          style:
-                          const TextStyle(
-                            color: Colors.white,
-                            fontWeight:
-                            FontWeight
-                                .w600,
+                              ? const Color(0xFFAD8B73)
+                              : const Color(0xFFFFFBE9),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: active
+                                ? const Color(0xFF5C3D2E)
+                                : const Color(0xFFAD8B73).withOpacity(0.3),
                           ),
                         ),
-                        subtitle: Text(
-                          _cableDescription(
-                            cable,
+                        child: ListTile(
+                          leading: Icon(
+                            cable.icon,
+                            color: active ? Colors.white : const Color(0xFFAD8B73),
                           ),
-                          style:
-                          const TextStyle(
-                            color:
-                            Colors.white54,
-                            fontSize: 11,
+                          title: Text(
+                            cable.label,
+                            style: TextStyle(
+                              color: active ? Colors.white : const Color(0xFF5C3D2E),
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
-                        trailing:
-                        active
-                            ? const Icon(
-                          Icons
-                              .check_circle,
-                          color: Colors
-                              .greenAccent,
-                        )
-                            : null,
-                        onTap: () {
-                          Navigator.pop(
-                            context,
-                          );
+                          subtitle: Text(
+                            _cableDescription(cable),
+                            style: TextStyle(
+                              color: active ? Colors.white70 : const Color(0xFF7F6B5D),
+                              fontSize: 11,
+                            ),
+                          ),
+                          trailing: active
+                              ? const Icon(
+                                  Icons.check_circle,
+                                  color: Colors.white,
+                                )
+                              : null,
+                          onTap: () {
+                            Navigator.pop(context);
 
-                          setState(() {
-                            selectedCable =
-                                cable;
-                            connectMode = true;
-                            sourceDeviceId =
-                            null;
-                          });
+                            setState(() {
+                              selectedCable = cable;
+                              connectMode = true;
+                              sourceDeviceId = null;
+                            });
 
-                          _snack(
-                            '${cable.label} dipilih. Tap perangkat sumber.',
-                          );
-                        },
-                      ),
-                    );
-                  },
-                ),
-              ],
+                            _snack(
+                              '${cable.label} dipilih. Tap perangkat sumber.',
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -3126,7 +3097,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
       VoidCallback onTap,
       ) {
     return Material(
-      color: const Color(0xEE0B1726),
+      color: Colors.white.withOpacity(0.95),
       borderRadius:
       BorderRadius.circular(15),
       child: InkWell(
@@ -3141,12 +3112,12 @@ class _SimulatorPageState extends State<SimulatorPage> {
             borderRadius:
             BorderRadius.circular(15),
             border: Border.all(
-              color: Colors.white12,
+              color: const Color(0xFFAD8B73).withOpacity(0.3),
             ),
           ),
           child: Icon(
             icon,
-            color: Colors.white,
+            color: const Color(0xFF5C3D2E),
           ),
         ),
       ),
@@ -3173,13 +3144,11 @@ class _SimulatorPageState extends State<SimulatorPage> {
       ),
       decoration:
       BoxDecoration(
-        color: const Color(
-          0xEE0B1726,
-        ),
+        color: Colors.white.withOpacity(0.95),
         borderRadius:
         BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.white12,
+          color: const Color(0xFFAD8B73).withOpacity(0.3),
         ),
       ),
       child: Row(
@@ -3204,7 +3173,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
               TextOverflow.ellipsis,
               style:
               const TextStyle(
-                color: Colors.white70,
+                color: Color(0xFF5C3D2E),
                 fontSize: 11,
                 fontWeight:
                 FontWeight.w600,
@@ -3525,10 +3494,10 @@ class _SimulatorPageState extends State<SimulatorPage> {
       ) {
     return Scaffold(
       backgroundColor:
-      const Color(0xFF050C13),
+      const Color(0xFFEEDCC6),
       appBar: AppBar(
         backgroundColor:
-        const Color(0xFF0875C9),
+        const Color(0xFFAD8B73),
         elevation: 0,
         title: const Text(
           'Netropia Simulator',
@@ -3637,7 +3606,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
       floatingActionButton:
       FloatingActionButton(
         backgroundColor:
-        const Color(0xFF0875C9),
+        const Color(0xFFAD8B73),
         onPressed:
         _openDevicePicker,
         child: const Icon(
@@ -3655,7 +3624,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
     showModalBottomSheet(
       context: context,
       backgroundColor:
-      const Color(0xFF0B1726),
+      const Color(0xFF3A2E26),
       shape:
       const RoundedRectangleBorder(
         borderRadius:
@@ -3702,7 +3671,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
                     BoxDecoration(
                       color:
                       const Color(
-                        0xFF122235,
+                        0xFF4A382D,
                       ),
                       borderRadius:
                       BorderRadius.circular(
@@ -3721,7 +3690,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
                         Icon(
                           type.icon,
                           color: Colors
-                              .cyanAccent,
+                              .white,
                         ),
                         const SizedBox(
                           width: 10,
@@ -3779,7 +3748,7 @@ class _GridPainter
       ) {
     final paint = Paint()
       ..color =
-      Colors.white.withOpacity(.05)
+      const Color(0xFFAD8B73).withOpacity(0.15)
       ..strokeWidth = 1;
 
     const distance = 40.0;

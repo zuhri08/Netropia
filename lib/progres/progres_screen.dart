@@ -1,12 +1,8 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../services/progress_service.dart';
 import '../services/settings_service.dart';
 import '../services/notification_service.dart';
 import '../services/localization_service.dart';
-import '../theme/app_theme.dart';
-import '../widgets/home_effects.dart';
 import '../screens/notification_screen.dart';
 import '../materi/k3/k3_screen.dart';
 import '../materi/komponen_komputer/komponen_komputer_screen.dart';
@@ -41,7 +37,7 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
       'title': 'K3LH',
       'subtitle': 'Keselamatan & Kesehatan Kerja',
       'icon': Icons.health_and_safety_rounded,
-      'color': AppTheme.primaryBrown,
+      'color': const Color(0xFFAD8B73),
       'screen': const K3Screen(),
     },
     {
@@ -49,7 +45,7 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
       'title': 'Komponen Komputer',
       'subtitle': 'Hardware & Arsitektur Komputer',
       'icon': Icons.memory_rounded,
-      'color': AppTheme.primaryBrown,
+      'color': const Color(0xFFAD8B73),
       'screen': const KomponenKomputerScreen(),
     },
     {
@@ -57,7 +53,7 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
       'title': 'Perangkat Jaringan',
       'subtitle': 'Router, Switch, Access Point',
       'icon': Icons.router_rounded,
-      'color': AppTheme.primaryBrown,
+      'color': const Color(0xFFAD8B73),
       'screen': const PerangkatJaringanScreen(),
     },
     {
@@ -65,7 +61,7 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
       'title': 'Dasar Jaringan',
       'subtitle': 'Konsep LAN, Topologi, Protokol',
       'icon': Icons.account_tree_rounded,
-      'color': AppTheme.primaryBrown,
+      'color': const Color(0xFFAD8B73),
       'screen': const DasarJaringanScreen(),
     },
     {
@@ -73,7 +69,7 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
       'title': 'IP Address',
       'subtitle': 'Pengalamatan IPv4, IPv6 & Subnetting',
       'icon': Icons.language_rounded,
-      'color': AppTheme.primaryBrown,
+      'color': const Color(0xFFAD8B73),
       'screen': const IpAddressScreen(),
     },
     {
@@ -81,7 +77,7 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
       'title': 'Kabel Jaringan',
       'subtitle': 'UTP, STP, Crimping & Fiber Optic',
       'icon': Icons.cable_rounded,
-      'color': AppTheme.primaryBrown,
+      'color': const Color(0xFFAD8B73),
       'screen': const KabelJaringanScreen(),
     },
   ];
@@ -99,7 +95,7 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
     _tabController.addListener(() {
       if (mounted) setState(() {});
     });
@@ -166,7 +162,7 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
     if (_overallProgress >= 65) return 'Spesialis Jaringan';
     if (_overallProgress >= 35) return 'Teknisi Muda';
     if (_overallProgress >= 10) return 'Siswa Siswi TKJ';
-    return 'PEMULA TKJ';
+    return 'Pemula TKJ';
   }
 
   IconData get _levelIcon {
@@ -186,7 +182,7 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
           children: [
             const Icon(
               Icons.local_fire_department_rounded,
-              color: AppTheme.accentAmber,
+              color: Colors.orange,
               size: 28,
             ),
             const SizedBox(width: 8),
@@ -198,11 +194,11 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '$streak ${localizationService.translate('streak_days')} 🔥',
+              '$streak${localizationService.translate('streak_days')} 🔥',
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: AppTheme.accentAmber,
+                color: Colors.orange,
               ),
             ),
             const SizedBox(height: 10),
@@ -230,15 +226,13 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
         return Scaffold(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           appBar: AppBar(
-            title: const Text(
-              'Progress Belajar',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            title: Text(
+              localizationService.translate('learning_progress'),
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
-            backgroundColor: Colors.transparent,
+            backgroundColor: const Color(0xFFAD8B73),
             foregroundColor: Colors.white,
             elevation: 0,
-            scrolledUnderElevation: 0,
-            flexibleSpace: const BrandAppBarBackground(),
             actions: [
               IconButton(
                 icon: const Icon(Icons.refresh_rounded),
@@ -280,15 +274,15 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
                             children: [
                               const Icon(
                                 Icons.local_fire_department_rounded,
-                                color: AppTheme.accentAmber,
-                                size: 18,
+                                color: Colors.orange,
+                                size: 20,
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                'Streak $streak',
+                                '$streak',
                                 style: const TextStyle(
-                                  color: AppTheme.darkBrown,
-                                  fontSize: 12.5,
+                                  color: Color(0xFF5C3D2E),
+                                  fontSize: 13.5,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -327,7 +321,7 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
                             width: 8,
                             height: 8,
                             decoration: const BoxDecoration(
-                              color: AppTheme.accentRed,
+                              color: Colors.redAccent,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -339,67 +333,52 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
               const SizedBox(width: 8),
             ],
           ),
-          body: Stack(
-            children: [
-              const Positioned.fill(child: AnimatedBackdrop()),
-              _isLoading
-              ? const Center(child: CircularProgressIndicator(color: AppTheme.primaryBrown))
+          body: _isLoading
+              ? const Center(child: CircularProgressIndicator(color: Color(0xFFAD8B73)))
               : RefreshIndicator(
-                  color: AppTheme.primaryBrown,
+                  color: const Color(0xFFAD8B73),
                   onRefresh: refreshData,
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 30),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        FadeSlideIn(child: _buildHeroCard(context)),
-                        const SizedBox(height: 18),
-                        FadeSlideIn(
-                          delay: const Duration(milliseconds: 120),
-                          child: _buildStatGrid(context),
-                        ),
+                        _buildHeroCard(context),
                         const SizedBox(height: 20),
-                        FadeSlideIn(
-                          delay: const Duration(milliseconds: 220),
-                          child: _buildTabBar(context),
-                        ),
+                        _buildStatGrid(context),
+                        const SizedBox(height: 24),
+                        _buildTabBar(context),
                         const SizedBox(height: 16),
-                        AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 350),
-                          switchInCurve: Curves.easeOutCubic,
-                          transitionBuilder: (child, anim) => FadeTransition(
-                            opacity: anim,
-                            child: SlideTransition(
-                              position: Tween<Offset>(
-                                begin: const Offset(0.06, 0),
-                                end: Offset.zero,
-                              ).animate(anim),
-                              child: child,
-                            ),
-                          ),
-                          child: KeyedSubtree(
-                            key: ValueKey(_tabController.index),
-                            child: _buildTabContent(context),
-                          ),
-                        ),
+                        _buildTabContent(context),
                       ],
                     ),
                   ),
                 ),
-            ],
-          ),
         );
       },
     );
   }
 
   Widget _buildHeroCard(BuildContext context) {
-    return AnimatedHeroCard(
-      colors: const [Color(0xFFAD8B73), Color(0xFFC4A58C)],
-      borderRadius: 24,
-      padding: const EdgeInsets.all(20),
-      shadowColor: AppTheme.primaryBrown,
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFFAD8B73), Color(0xFFCEAB93)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFAD8B73).withOpacity(0.22),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -408,16 +387,16 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.18),
+                  color: Colors.white.withOpacity(0.20),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(_levelIcon, color: AppTheme.accentAmber, size: 16),
+                    Icon(_levelIcon, color: Colors.white, size: 16),
                     const SizedBox(width: 6),
                     Text(
-                      _userLevel,
+                      _userLevel.toUpperCase(),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 11,
@@ -429,9 +408,8 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
                 ),
               ),
               const Spacer(),
-              CountUpText(
-                value: _overallProgress,
-                suffix: '%',
+              Text(
+                '$_overallProgress%',
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 26,
@@ -440,16 +418,16 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           Row(
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Total Progres',
-                      style: TextStyle(
+                    Text(
+                      localizationService.translate('overall_progress'),
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -457,7 +435,9 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '$_completedModulesCount dari ${_modulesInfo.length} modul selesai penuh',
+                      localizationService.isEnglish
+                          ? '$_completedModulesCount of ${_modulesInfo.length} modules completed'
+                          : '$_completedModulesCount dari ${_modulesInfo.length} modul selesai penuh',
                       style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 12,
@@ -471,16 +451,11 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
           const SizedBox(height: 16),
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
-            child: TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: 0, end: _overallProgress / 100.0),
-              duration: const Duration(milliseconds: 1400),
-              curve: Curves.easeOutCubic,
-              builder: (context, v, _) => LinearProgressIndicator(
-                value: v,
-                minHeight: 10,
-                backgroundColor: Colors.white24,
-                valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
-              ),
+            child: LinearProgressIndicator(
+              value: _overallProgress / 100.0,
+              minHeight: 10,
+              backgroundColor: Colors.white24,
+              valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
             ),
           ),
         ],
@@ -494,22 +469,22 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
         Expanded(
           child: _buildStatCard(
             context,
-            title: 'Aktivitas Selesai',
+            title: localizationService.isEnglish ? 'Feature Progress' : 'Aktivitas Selesai',
             value: '$_completedFeaturesCount',
-            subtitle: 'dari total 42 fitur',
+            subtitle: localizationService.isEnglish ? 'Out of 42 tasks' : 'dari total 42 fitur',
             icon: Icons.task_alt_rounded,
-            color: kAccentPalette[0],
+            color: const Color(0xFFAD8B73),
           ),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: _buildStatCard(
             context,
-            title: 'Modul Tuntas',
+            title: localizationService.isEnglish ? 'Finished Modules' : 'Modul Tuntas',
             value: '$_completedModulesCount',
-            subtitle: 'dari total 6 modul',
+            subtitle: localizationService.isEnglish ? 'Out of 6 modules' : 'dari total 6 modul',
             icon: Icons.check_circle_rounded,
-            color: kAccentPalette[1],
+            color: const Color(0xFFAD8B73),
           ),
         ),
       ],
@@ -524,48 +499,52 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
     required IconData icon,
     required Color color,
   }) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final int? number = int.tryParse(value);
-    final TextStyle valueStyle = TextStyle(
-      fontSize: 28,
-      fontWeight: FontWeight.w800,
-      color: isDark ? Colors.white : AppTheme.textDark,
-    );
-
-    return SoftCard(
-      accent: color,
-      radius: 20,
+    return Container(
       padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              AccentChip(icon: icon, accent: color, size: 42),
-              Icon(Icons.north_east_rounded,
-                  size: 16, color: color.withOpacity(0.5)),
-            ],
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: color, size: 20),
           ),
-          const SizedBox(height: 14),
-          number != null
-              ? CountUpText(value: number, style: valueStyle)
-              : Text(value, style: valueStyle),
+          const SizedBox(height: 12),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: Theme.of(context).textTheme.bodyLarge?.color,
+            ),
+          ),
           const SizedBox(height: 2),
           Text(
             title,
             style: TextStyle(
-              fontSize: 12.5,
+              fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : AppTheme.textDark,
+              color: Theme.of(context).textTheme.bodyLarge?.color,
             ),
           ),
           Text(
             subtitle,
-            style: TextStyle(
-              fontSize: 10.5,
-              color: isDark ? Colors.grey.shade400 : AppTheme.textMuted,
-            ),
+            style: const TextStyle(fontSize: 10, color: Colors.grey),
           ),
         ],
       ),
@@ -573,46 +552,36 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
   }
 
   Widget _buildTabBar(BuildContext context) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      height: 46,
-      padding: const EdgeInsets.all(3),
+      height: 48,
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF241C17) : Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.primaryBrown.withOpacity(0.18)),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.primaryBrown.withOpacity(0.12),
-            blurRadius: 12,
-            offset: const Offset(0, 5),
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
       child: TabBar(
         controller: _tabController,
+        dividerColor: Colors.transparent,
+        dividerHeight: 0,
         indicatorSize: TabBarIndicatorSize.tab,
         indicator: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFFC4A58C), AppTheme.primaryBrown],
-          ),
-          borderRadius: BorderRadius.circular(13),
-          boxShadow: [
-            BoxShadow(
-              color: AppTheme.primaryBrown.withOpacity(0.35),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
+          color: const Color(0xFFAD8B73),
+          borderRadius: BorderRadius.circular(12),
         ),
         labelColor: Colors.white,
-        unselectedLabelColor: isDark ? Colors.grey.shade400 : AppTheme.textMuted,
-        labelStyle: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
-        tabs: const [
-          Tab(text: 'Per Modul'),
-          Tab(text: 'Aktivitas'),
-          Tab(text: 'Lencana'),
-          Tab(text: 'Peringkat'),
+        unselectedLabelColor: Colors.grey.shade600,
+        labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+        tabs: [
+          Tab(text: localizationService.isEnglish ? 'By Module' : 'Per Modul'),
+          Tab(text: localizationService.isEnglish ? 'Activities' : 'Aktivitas'),
+          Tab(text: localizationService.isEnglish ? 'Badges' : 'Lencana'),
         ],
       ),
     );
@@ -626,52 +595,51 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
         return _buildActivityHistoryList(context);
       case 2:
         return _buildBadgesList(context);
-      case 3:
-        return _buildRankingsList(context);
       default:
         return _buildModuleProgressList(context);
     }
   }
 
   Widget _buildModuleProgressList(BuildContext context) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
-      children: _modulesInfo.asMap().entries.map<Widget>((entry) {
-        final mod = entry.value;
-        final index = entry.key;
-        final accent = kAccentPalette[index % kAccentPalette.length];
+      children: _modulesInfo.map((mod) {
         final modId = mod['id'] as String;
         final p = _moduleProgressMap[modId] ?? 0;
         final details = _moduleDetailsMap[modId] ?? {};
         final isExpanded = _expandedModuleId == modId;
 
-        return FadeSlideIn(
-          delay: Duration(milliseconds: 60 * index),
-          offset: const Offset(0, 22),
-          child: SoftCard(
-          accent: accent,
-          radius: 20,
-          padding: EdgeInsets.zero,
+        return Container(
           margin: const EdgeInsets.only(bottom: 12),
-          child: AnimatedSize(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: Column(
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.03),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Column(
             children: [
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                leading: AccentChip(
-                  icon: (mod['icon'] as IconData?) ?? Icons.book_rounded,
-                  accent: accent,
-                  size: 46,
+                leading: Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: (mod['color'] as Color).withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(mod['icon'] as IconData, color: mod['color'] as Color, size: 24),
                 ),
                 title: Text(
                   mod['title'] as String,
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    fontSize: 14.5,
-                    color: isDark ? Colors.white : AppTheme.textDark,
+                    fontSize: 15,
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
                   ),
                 ),
                 subtitle: Column(
@@ -680,31 +648,24 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
                     const SizedBox(height: 6),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(10),
-                      child: TweenAnimationBuilder<double>(
-                        tween: Tween<double>(begin: 0, end: p / 100.0),
-                        duration: const Duration(milliseconds: 1000),
-                        curve: Curves.easeOutCubic,
-                        builder: (context, v, _) => LinearProgressIndicator(
-                          value: v,
-                          minHeight: 7,
-                          backgroundColor: isDark
-                              ? Colors.grey.shade800
-                              : accent.withOpacity(0.15),
-                          valueColor: AlwaysStoppedAnimation<Color>(accent),
-                        ),
+                      child: LinearProgressIndicator(
+                        value: p / 100.0,
+                        minHeight: 6,
+                        backgroundColor: Colors.grey.withOpacity(0.15),
+                        valueColor: AlwaysStoppedAnimation<Color>(mod['color'] as Color),
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '$p% selesai',
-                      style: TextStyle(fontSize: 11, color: isDark ? Colors.grey.shade400 : AppTheme.textMuted),
+                      style: const TextStyle(fontSize: 11, color: Colors.grey),
                     ),
                   ],
                 ),
                 trailing: IconButton(
                   icon: Icon(
                     isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
-                    color: AppTheme.textMuted,
+                    color: Colors.grey,
                   ),
                   onPressed: () {
                     setState(() {
@@ -723,7 +684,7 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
-                        children: _featureTypes.map<Widget>((feat) {
+                        children: _featureTypes.map((feat) {
                           final featKey = feat['key'] as String;
                           final isDone = details[featKey] ?? false;
 
@@ -731,13 +692,13 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                             decoration: BoxDecoration(
                               color: isDone
-                                  ? AppTheme.brownTint
+                                  ? (mod['color'] as Color).withOpacity(0.12)
                                   : Theme.of(context).scaffoldBackgroundColor,
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
                                 color: isDone
-                                    ? AppTheme.primaryBrown.withOpacity(0.3)
-                                    : AppTheme.borderCream,
+                                    ? (mod['color'] as Color).withOpacity(0.3)
+                                    : Colors.grey.withOpacity(0.2),
                               ),
                             ),
                             child: Row(
@@ -746,7 +707,7 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
                                 Icon(
                                   isDone ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
                                   size: 14,
-                                  color: isDone ? AppTheme.primaryBrown : AppTheme.textMuted,
+                                  color: isDone ? mod['color'] as Color : Colors.grey,
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
@@ -755,8 +716,8 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
                                     fontSize: 11,
                                     fontWeight: isDone ? FontWeight.bold : FontWeight.normal,
                                     color: isDone
-                                        ? AppTheme.primaryBrown
-                                        : AppTheme.textMuted,
+                                        ? (mod['color'] as Color)
+                                        : Theme.of(context).textTheme.bodySmall?.color,
                                   ),
                                 ),
                               ],
@@ -768,8 +729,6 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
                   ),
                 ),
             ],
-          ),
-          ),
           ),
         );
       }).toList(),
@@ -783,11 +742,11 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
           padding: const EdgeInsets.all(30),
           child: Column(
             children: [
-              Icon(Icons.history_rounded, size: 44, color: AppTheme.textMuted),
-              const SizedBox(height: 10),
-              const Text(
-                'Belum ada riwayat aktivitas',
-                style: TextStyle(color: AppTheme.textMuted),
+              Icon(Icons.history_rounded, size: 50, color: Colors.grey.shade400),
+              const SizedBox(height: 12),
+              Text(
+                localizationService.isEnglish ? 'No activity history yet' : 'Belum ada riwayat aktivitas',
+                style: const TextStyle(color: Colors.grey),
               ),
             ],
           ),
@@ -795,26 +754,25 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
       );
     }
 
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
-      children: _activities.asMap().entries.map<Widget>((entry) {
-        final act = entry.value;
-        final index = entry.key;
-        final accent = kAccentPalette[index % kAccentPalette.length];
-        return FadeSlideIn(
-          delay: Duration(milliseconds: 50 * index),
-          offset: const Offset(30, 0),
-          child: SoftCard(
-          accent: accent,
-          radius: 18,
-          padding: const EdgeInsets.all(14),
+      children: _activities.map((act) {
+        return Container(
           margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Row(
             children: [
-              AccentChip(
-                icon: Icons.check_circle_rounded,
-                accent: accent,
-                size: 42,
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFAD8B73).withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.check_circle_rounded, color: Color(0xFFAD8B73), size: 22),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -826,19 +784,18 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 13.5,
-                        color: isDark ? Colors.white : AppTheme.textDark,
+                        color: Theme.of(context).textTheme.bodyLarge?.color,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       act['time'] ?? 'Baru saja',
-                      style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                      style: const TextStyle(fontSize: 11, color: Colors.grey),
                     ),
                   ],
                 ),
               ),
             ],
-          ),
           ),
         );
       }).toList(),
@@ -846,14 +803,13 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
   }
 
   Widget _buildBadgesList(BuildContext context) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final badges = [
-      {'title': 'Network Beginner', 'desc': 'Selesaikan modul K3LH', 'unlocked': _overallProgress >= 15, 'icon': Icons.lan_rounded, 'color': AppTheme.primaryBrown},
-      {'title': 'First Lesson', 'desc': 'Selesaikan Pre Test pertama', 'unlocked': _completedFeaturesCount >= 1, 'icon': Icons.school_rounded, 'color': kAccentPalette[3]},
-      {'title': 'Subnet Master', 'desc': 'Selesaikan modul IP Address', 'unlocked': (_moduleProgressMap['ip_address'] ?? 0) == 100, 'icon': Icons.calculate_rounded, 'color': AppTheme.accentAmber},
-      {'title': 'Lab Explorer', 'desc': 'Gunakan 3D Simulator', 'unlocked': true, 'icon': Icons.science_rounded, 'color': kAccentPalette[2]},
-      {'title': '7 Day Streak', 'desc': 'Belajar 7 hari berturut-turut', 'unlocked': false, 'icon': Icons.local_fire_department_rounded, 'color': AppTheme.accentRed},
-      {'title': 'Master Netropia', 'desc': 'Capai 90% total progres', 'unlocked': _overallProgress >= 90, 'icon': Icons.military_tech_rounded, 'color': AppTheme.accentAmber},
+      {'title': 'Network Beginner', 'desc': 'Selesaikan modul K3LH', 'unlocked': _overallProgress >= 15, 'icon': Icons.lan_rounded, 'color': const Color(0xFFAD8B73)},
+      {'title': 'First Lesson', 'desc': 'Selesaikan Pre Test pertama', 'unlocked': _completedFeaturesCount >= 1, 'icon': Icons.school_rounded, 'color': Colors.green},
+      {'title': 'Subnet Master', 'desc': 'Selesaikan modul IP Address', 'unlocked': (_moduleProgressMap['ip_address'] ?? 0) == 100, 'icon': Icons.calculate_rounded, 'color': Colors.orange},
+      {'title': 'Lab Explorer', 'desc': 'Gunakan 3D Simulator', 'unlocked': true, 'icon': Icons.science_rounded, 'color': Colors.purple},
+      {'title': '7 Day Streak', 'desc': 'Belajar 7 hari berturut-turut', 'unlocked': false, 'icon': Icons.local_fire_department_rounded, 'color': Colors.red},
+      {'title': 'Master Netropia', 'desc': 'Capai 90% total progres', 'unlocked': _overallProgress >= 90, 'icon': Icons.military_tech_rounded, 'color': Colors.amber},
     ];
 
     return GridView.count(
@@ -863,200 +819,47 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
       crossAxisSpacing: 12,
       mainAxisSpacing: 12,
       childAspectRatio: 1.1,
-      children: badges.asMap().entries.map<Widget>((entry) {
-        final badge = entry.value;
-        final index = entry.key;
+      children: badges.map((badge) {
         final unlocked = badge['unlocked'] as bool;
         final color = badge['color'] as Color;
 
-        return FadeSlideIn(
-          delay: Duration(milliseconds: 70 * index),
-          offset: const Offset(0, 20),
-          scaleFrom: 0.85,
-          child: Opacity(
-          opacity: unlocked ? 1.0 : 0.62,
-          child: SoftCard(
-          accent: unlocked ? color : AppTheme.textMuted,
-          highlighted: unlocked,
-          radius: 20,
+        return Container(
           padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: unlocked ? color.withOpacity(0.3) : Colors.grey.withOpacity(0.2),
+            ),
+          ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              unlocked
-                  ? Floating(
-                      amplitude: 2.5,
-                      child: AccentChip(
-                        icon: badge['icon'] as IconData,
-                        accent: color,
-                        size: 46,
-                      ),
-                    )
-                  : const AccentChip(
-                      icon: Icons.lock_outline_rounded,
-                      accent: AppTheme.textMuted,
-                      size: 46,
-                    ),
-              const SizedBox(height: 8),
+              Icon(
+                unlocked ? (badge['icon'] as IconData) : Icons.lock_outline_rounded,
+                color: unlocked ? color : Colors.grey,
+                size: 36,
+              ),
+              const SizedBox(height: 10),
               Text(
                 badge['title'] as String,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: unlocked ? (isDark ? Colors.white : AppTheme.textDark) : AppTheme.textMuted,
+                  color: unlocked ? Theme.of(context).textTheme.bodyLarge?.color : Colors.grey,
                 ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 4),
               Text(
                 badge['desc'] as String,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 10, color: AppTheme.textMuted),
+                style: const TextStyle(fontSize: 10, color: Colors.grey),
               ),
             ],
           ),
-          ),
-          ),
         );
       }).toList(),
-    );
-  }
-
-  Widget _buildRankingsList(BuildContext context) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final currentUser = FirebaseAuth.instance.currentUser;
-
-    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      stream: FirebaseFirestore.instance
-          .collection('user_progress')
-          .orderBy('overallProgress', descending: true)
-          .limit(10)
-          .snapshots(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
-          return const Center(
-            child: Padding(
-              padding: EdgeInsets.all(30),
-              child: CircularProgressIndicator(color: AppTheme.primaryBrown),
-            ),
-          );
-        }
-
-        final docs = snapshot.data?.docs ?? [];
-
-        if (docs.isEmpty) {
-          return const Center(
-            child: Padding(
-              padding: EdgeInsets.all(30),
-              child: Text(
-                'Belum ada data peringkat siswa.\nSelesaikan modul & kuis untuk masuk peringkat!',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppTheme.textMuted, fontSize: 13),
-              ),
-            ),
-          );
-        }
-
-        return Column(
-          children: docs.asMap().entries.map<Widget>((entry) {
-            final index = entry.key;
-            final doc = entry.value;
-            final data = doc.data();
-            final uid = data['userId']?.toString() ?? doc.id;
-            final isUser = currentUser != null && uid == currentUser.uid;
-            final overallP = (data['overallProgress'] as num?)?.toInt() ?? 0;
-            final streak = (data['learningStreak'] as num?)?.toInt() ?? 1;
-            final int points = (overallP * 10) + (streak * 5);
-            final rankNum = index + 1;
-
-            Color rankColor = AppTheme.textMuted;
-            if (rankNum == 1) rankColor = AppTheme.accentAmber;
-            if (rankNum == 2) rankColor = Colors.grey.shade400;
-            if (rankNum == 3) rankColor = const Color(0xFFCD7F32);
-
-            return FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-              future: FirebaseFirestore.instance.collection('users').doc(uid).get(),
-              builder: (context, userSnap) {
-                String name = 'Siswa TKJ';
-                String kelas = 'X TKJ';
-                if (userSnap.hasData && userSnap.data!.exists) {
-                  final uData = userSnap.data!.data()!;
-                  name = uData['nama'] ?? uData['namaSiswa'] ?? name;
-                  kelas = uData['kelas'] ?? kelas;
-                }
-
-                return FadeSlideIn(
-                  delay: Duration(milliseconds: 60 * index),
-                  offset: const Offset(30, 0),
-                  child: SoftCard(
-                    accent: rankNum <= 3 ? rankColor : AppTheme.primaryBrown,
-                    highlighted: isUser,
-                    radius: 18,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    margin: const EdgeInsets.only(bottom: 10),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 34,
-                          height: 34,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: rankNum <= 3 ? rankColor.withOpacity(0.2) : Colors.transparent,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Text(
-                            '#$rankNum',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                              color: rankNum <= 3 ? rankColor : AppTheme.textMuted,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                name,
-                                style: TextStyle(
-                                  fontWeight: isUser ? FontWeight.bold : FontWeight.w600,
-                                  fontSize: 14,
-                                  color: isDark ? Colors.white : AppTheme.textDark,
-                                ),
-                              ),
-                              Text(
-                                '$kelas • $overallP% Selesai',
-                                style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: AppTheme.accentAmber.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            '$points Poin',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 11.5,
-                              color: AppTheme.accentAmber,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            );
-          }).toList(),
-        );
-      },
     );
   }
 }

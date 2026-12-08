@@ -135,75 +135,159 @@ class _MateriDetailLayoutState extends State<MateriDetailLayout> {
       builder: (context, child) {
         return Scaffold(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          appBar: AppBar(
-            title: Text(widget.title, style: const TextStyle(fontWeight: FontWeight.bold)),
-            backgroundColor: AppTheme.primaryBrown,
-            foregroundColor: Colors.white,
-            elevation: 0,
-            actions: [
-              IconButton(
-                icon: Icon(
-                  _isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                  color: _isBookmarked ? AppTheme.accentAmber : Colors.white,
-                ),
-                tooltip: 'Simpan Bookmark Modul',
-                onPressed: _toggleBookmark,
-              ),
-              const SizedBox(width: 8),
-            ],
-          ),
-          body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: AppTheme.brownTint,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppTheme.borderCream),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.school_rounded, color: AppTheme.primaryBrown, size: 20),
-                        const SizedBox(width: 8),
-                        Text(
-                          'MODUL PEMBELAJARAN',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.8,
-                            color: AppTheme.primaryBrown,
-                          ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          widget.title,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.darkBrown,
-                          ),
-                        ),
-                      ],
-                    ),
+          body: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildHeader(isDark),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 20, 18, 40),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildGrid(isDark),
+                      const SizedBox(height: 18),
+                      _buildMotivationSection(isDark),
+                    ],
                   ),
-                  const SizedBox(height: 18),
-                  _buildGrid(isDark),
-                  const SizedBox(height: 20),
-                  _buildProgressSection(isDark),
-                  const SizedBox(height: 18),
-                  _buildMotivationSection(isDark),
-                  const SizedBox(height: 40),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         );
       },
+    );
+  }
+
+  static const Color _brownDeep = Color(0xFF8E6F5B);
+  static const Color _brownLight = Color(0xFFC9A68C);
+
+  // ---------------------------------------------------------------------------
+  // Header cokelat: judul modul + progres + tombol mulai
+  // ---------------------------------------------------------------------------
+
+  Widget _buildHeader(bool isDark) {
+    final en = localizationService.isEnglish;
+    const radius = BorderRadius.vertical(bottom: Radius.circular(34));
+
+    Widget bubble(double size, double opacity) => Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.white.withOpacity(opacity),
+          ),
+        );
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: isDark
+              ? const [Color(0xFF6E5646), Color(0xFF4A382D)]
+              : const [_brownLight, _brownDeep],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: _brownDeep.withOpacity(0.35),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Stack(
+          children: [
+            Positioned(top: -50, right: -40, child: bubble(170, 0.10)),
+            Positioned(top: 80, left: -60, child: bubble(130, 0.07)),
+            SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        _glassButton(
+                          Icons.arrow_back_rounded,
+                          () => Navigator.maybePop(context),
+                          tooltip: en ? 'Back' : 'Kembali',
+                        ),
+                        const Spacer(),
+                        _glassButton(
+                          _isBookmarked
+                              ? Icons.bookmark_rounded
+                              : Icons.bookmark_border_rounded,
+                          _toggleBookmark,
+                          tooltip: 'Simpan Bookmark Modul',
+                          iconColor: _isBookmarked
+                              ? const Color(0xFFFFC857)
+                              : Colors.white,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            en ? 'Learning module' : 'Modul pembelajaran',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Colors.white70,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            widget.title,
+                            style: const TextStyle(
+                              fontSize: 28,
+                              height: 1.1,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _glassButton(
+    IconData icon,
+    VoidCallback onTap, {
+    String? tooltip,
+    Color iconColor = Colors.white,
+  }) {
+    return Material(
+      color: Colors.white.withOpacity(0.2),
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: Tooltip(
+          message: tooltip ?? '',
+          child: SizedBox(
+            width: 42,
+            height: 42,
+            child: Icon(icon, color: iconColor, size: 22),
+          ),
+        ),
+      ),
     );
   }
 
@@ -223,30 +307,45 @@ class _MateriDetailLayoutState extends State<MateriDetailLayout> {
       {'name': 'Feedback', 'icon': Icons.feedback_rounded, 'color': const Color(0xFF5E35B1)},
     ];
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final crossAxisCount = constraints.maxWidth >= 600 ? 6 : 4;
-        return GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: crossAxisCount,
-            crossAxisSpacing: 8,
-            mainAxisSpacing: 8,
-            mainAxisExtent: 92,
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 18, 14, 14),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
           ),
-          itemCount: menuItems.length,
-          itemBuilder: (context, index) {
-            final item = menuItems[index];
-            return _buildMenuItem(
-              isDark: isDark,
-              name: item['name'] as String,
-              icon: item['icon'] as IconData,
-              iconColor: item['color'] as Color,
-            );
-          },
-        );
-      },
+        ],
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final crossAxisCount = constraints.maxWidth >= 600 ? 6 : 4;
+          return GridView.builder(
+            padding: EdgeInsets.zero,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: crossAxisCount,
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 10,
+              mainAxisExtent: 82,
+            ),
+            itemCount: menuItems.length,
+            itemBuilder: (context, index) {
+              final item = menuItems[index];
+              return _buildMenuItem(
+                isDark: isDark,
+                name: item['name'] as String,
+                icon: item['icon'] as IconData,
+                iconColor: item['color'] as Color,
+              );
+            },
+          );
+        },
+      ),
     );
   }
 
@@ -457,11 +556,13 @@ class _MateriDetailLayoutState extends State<MateriDetailLayout> {
     _navigateTo(materiScreen);
   }
 
-  void _navigateTo(Widget screen) {
-    Navigator.push(
+  Future<void> _navigateTo(Widget screen) async {
+    await Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => screen),
     );
+    // Segarkan progres setelah kembali dari fitur.
+    if (mounted) setState(() {});
   }
 
   String _getMateriId() {
@@ -485,15 +586,9 @@ class _MateriDetailLayoutState extends State<MateriDetailLayout> {
 
   Widget _buildProgressSection(bool isDark) {
     final materiId = _getMateriId();
-    final activities = <String>[
-      '${materiId}_pre_test',
-      '${materiId}_post_test',
-      '${materiId}_assignment',
-      '${materiId}_portfolio',
-      '${materiId}_peta_konsep',
-      '${materiId}_forum_diskusi',
-      '${materiId}_evaluasi',
-    ];
+    final activities = ProgressService.featureSuffixes
+        .map((suffix) => '${materiId}_$suffix')
+        .toList();
 
     return FutureBuilder<List<bool>>(
       future: Future.wait(

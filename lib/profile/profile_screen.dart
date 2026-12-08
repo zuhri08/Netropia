@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'settings_screen.dart';
 import 'edit_profile_screen.dart';
 import 'help_support_screen.dart';
 import 'about_app_screen.dart';
 import '../progres/progres_screen.dart';
 import '../services/localization_service.dart';
+import '../services/progress_service.dart';
+import '../services/settings_service.dart';
 import '../theme/app_theme.dart';
-import '../widgets/home_effects.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   final String username;
   final String role;
 
@@ -21,43 +23,416 @@ class ProfileScreen extends StatelessWidget {
   });
 
   @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileData {
+  final int overall;
+  final int modulesDone;
+  final int streak;
+  final List<_Badge> badges;
+
+  const _ProfileData({
+    required this.overall,
+    required this.modulesDone,
+    required this.streak,
+    required this.badges,
+  });
+
+  int get unlocked => badges.where((b) => b.unlocked).length;
+}
+
+class _Badge {
+  final String label;
+  final String hint;
+  final IconData icon;
+  final Color color;
+  final bool unlocked;
+
+  const _Badge(this.label, this.hint, this.icon, this.color, this.unlocked);
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  static const Color _brown = Color(0xFFAD8B73);
+  static const Color _brownDeep = Color(0xFF8E6F5B);
+  static const Color _brownLight = Color(0xFFC9A68C);
+
+  late Future<_ProfileData> _data;
+
+  bool get _en => localizationService.isEnglish;
+  bool get _dark => Theme.of(context).brightness == Brightness.dark;
+  bool get _isTeacher => widget.role.toLowerCase() == 'guru';
+  Color get _ink =>
+      Theme.of(context).textTheme.bodyLarge?.color ?? AppTheme.textDark;
+  Color get _muted =>
+      Theme.of(context).textTheme.bodySmall?.color ?? AppTheme.textMuted;
+
+  @override
+  void initState() {
+    super.initState();
+    _data = _loadData();
+  }
+
+  Future<void> _refresh() async {
+    setState(() => _data = _loadData());
+    await _data;
+  }
+
+  Future<void> _go(Widget page) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+    if (mounted) setState(() => _data = _loadData());
+  }
+
+  Future<_ProfileData> _loadData() async {
+    final svc = ProgressService();
+    final overall = await svc.getOverallProgress();
+
+    final mods = <String, int>{};
+    for (final id in ProgressService.modules) {
+      mods[id] = await svc.getModuleProgress(id);
+    }
+    final modulesDone = mods.values.where((p) => p >= 100).length;
+
+    final streak = await SettingsService().getStreak();
+    final activities = await svc.getRecentActivities();
+    final didLab = activities.any((a) => a['type'] == 'simulasi');
+
+    final badges = <_Badge>[
+      _Badge(
+        'Network Beginner',
+        _en ? 'Start Basic Networks' : 'Mulai modul Dasar Jaringan',
+        Icons.lan_rounded,
+        _brown,
+        (mods['dasar_jaringan'] ?? 0) > 0,
+      ),
+      _Badge(
+        'First Lesson',
+        _en ? 'Finish any activity' : 'Selesaikan satu aktivitas',
+        Icons.school_rounded,
+        const Color(0xFF2E7D32),
+        overall > 0,
+      ),
+      _Badge(
+        'Subnet Master',
+        _en ? 'Complete IP Address' : 'Tamatkan modul IP Address',
+        Icons.calculate_rounded,
+        const Color(0xFFE65100),
+        (mods['ip_address'] ?? 0) >= 100,
+      ),
+      _Badge(
+        'Lab Explorer',
+        _en ? 'Finish a lab simulation' : 'Selesaikan simulasi lab',
+        Icons.science_rounded,
+        const Color(0xFF7B1FA2),
+        didLab,
+      ),
+      _Badge(
+        '7 Day Streak',
+        _en ? 'Study 7 days in a row' : 'Belajar 7 hari beruntun',
+        Icons.local_fire_department_rounded,
+        const Color(0xFFD32F2F),
+        streak >= 7,
+      ),
+    ];
+
+    return _ProfileData(
+      overall: overall,
+      modulesDone: modulesDone,
+      streak: streak,
+      badges: badges,
+    );
+  }
+
+  BoxDecoration _cardDecoration(double radius) {
+    return BoxDecoration(
+      color: Theme.of(context).cardColor,
+      borderRadius: BorderRadius.circular(radius),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(_dark ? 0.2 : 0.06),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
+        ),
+      ],
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Build
+  // ---------------------------------------------------------------------------
+
+  @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: localizationService,
       builder: (context, child) {
         final user = FirebaseAuth.instance.currentUser;
-        final email = user?.email ?? "No Email";
+        final email = user?.email ?? 'No Email';
 
         return Scaffold(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          body: Stack(
-            children: [
-              const Positioned.fill(child: AnimatedBackdrop()),
-              SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                child: Column(
-                  children: [
-                    _buildHeader(context, email),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 20, 18, 0),
-                      child: Column(
-                        children: [
-                          FadeSlideIn(
-                            delay: const Duration(milliseconds: 250),
-                            child: _buildStatsSection(context),
-                          ),
+          body: RefreshIndicator(
+            color: _brown,
+            onRefresh: _refresh,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.only(bottom: 110),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildHeader(user, email),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (!_isTeacher) ...[
+                          _buildStats(),
                           const SizedBox(height: 22),
-                          _buildTeacherAwardsSection(context),
-                          _buildAchievementsSection(context),
-                          const SizedBox(height: 24),
-                          _buildMenuSection(context),
-                          const SizedBox(height: 100),
                         ],
+                        _buildTeacherAwards(),
+                        if (!_isTeacher) ...[
+                          _buildAchievements(),
+                          const SizedBox(height: 22),
+                        ],
+                        _sectionTitle(_en ? 'Account' : 'Akun'),
+                        const SizedBox(height: 12),
+                        _buildMenu(),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _sectionTitle(String text) {
+    return Text(
+      text,
+      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: _ink),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Header
+  // ---------------------------------------------------------------------------
+
+  Widget _bubble(double size, double opacity) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white.withOpacity(opacity),
+      ),
+    );
+  }
+
+  Widget _buildHeader(User? user, String email) {
+    const radius = BorderRadius.vertical(bottom: Radius.circular(34));
+    final name = widget.username.trim();
+    final initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
+    final photoUrl = user?.photoURL;
+    final roleText = widget.role.isEmpty
+        ? (_en ? 'Student' : 'Siswa')
+        : widget.role[0].toUpperCase() + widget.role.substring(1);
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: _dark
+              ? const [Color(0xFF6E5646), Color(0xFF4A382D)]
+              : const [_brownLight, _brownDeep],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: _brownDeep.withOpacity(0.35),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Stack(
+          children: [
+            Positioned(top: -50, right: -40, child: _bubble(170, 0.10)),
+            Positioned(top: 120, left: -60, child: _bubble(130, 0.07)),
+            Positioned(bottom: -40, right: 50, child: _bubble(100, 0.08)),
+            SafeArea(
+              bottom: false,
+              child: SizedBox(
+                width: double.infinity,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                    GestureDetector(
+                      onTap: () => _go(EditProfileScreen(
+                        username: widget.username,
+                        role: widget.role,
+                      )),
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withOpacity(0.35),
+                            ),
+                            child: CircleAvatar(
+                              radius: 48,
+                              backgroundColor: Colors.white,
+                              backgroundImage:
+                                  photoUrl != null ? NetworkImage(photoUrl) : null,
+                              child: photoUrl == null
+                                  ? Text(
+                                      initial,
+                                      style: const TextStyle(
+                                        fontSize: 40,
+                                        fontWeight: FontWeight.w800,
+                                        color: _brownDeep,
+                                      ),
+                                    )
+                                  : null,
+                            ),
+                          ),
+                          Positioned(
+                            bottom: 2,
+                            right: 2,
+                            child: Container(
+                              padding: const EdgeInsets.all(7),
+                              decoration: BoxDecoration(
+                                color: Colors.orange,
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.white, width: 2),
+                              ),
+                              child: const Icon(Icons.edit_rounded,
+                                  size: 15, color: Colors.white),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      name.isEmpty ? 'Netropia' : name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      email,
+                      style: const TextStyle(color: Colors.white70, fontSize: 13.5),
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.white.withOpacity(0.35)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            _isTeacher
+                                ? Icons.workspace_premium_rounded
+                                : Icons.school_rounded,
+                            size: 15,
+                            color: Colors.white,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            roleText,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    SizedBox(
+                      height: 44,
+                      child: ElevatedButton.icon(
+                        onPressed: () => _go(EditProfileScreen(
+                          username: widget.username,
+                          role: widget.role,
+                        )),
+                        icon: const Icon(Icons.edit_rounded, size: 18),
+                        label: Text(
+                          localizationService.translate('edit_profile'),
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: _brownDeep,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(horizontal: 26),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+  // ---------------------------------------------------------------------------
+  // Statistik (data asli)
+  // ---------------------------------------------------------------------------
+
+  Widget _buildStats() {
+    return FutureBuilder<_ProfileData>(
+      future: _data,
+      builder: (context, snapshot) {
+        final d = snapshot.data;
+        final total = ProgressService.modules.length;
+
+        return Container(
+          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 6),
+          decoration: _cardDecoration(22),
+          child: Row(
+            children: [
+              _statItem(Icons.trending_up_rounded, const Color(0xFF2E7D32),
+                  '${d?.overall ?? 0}%', _en ? 'Progress' : 'Progres'),
+              _statDivider(),
+              _statItem(Icons.task_alt_rounded, const Color(0xFF0277BD),
+                  '${d?.modulesDone ?? 0}/$total', _en ? 'Modules' : 'Modul'),
+              _statDivider(),
+              _statItem(Icons.local_fire_department_rounded, Colors.orange.shade700,
+                  '${d?.streak ?? 1}', _en ? 'Streak' : 'Streak'),
+              _statDivider(),
+              _statItem(Icons.emoji_events_rounded, const Color(0xFF7B1FA2),
+                  '${d?.unlocked ?? 0}/5', _en ? 'Badges' : 'Lencana'),
             ],
           ),
         );
@@ -65,413 +440,325 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context, String email) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final user = FirebaseAuth.instance.currentUser;
-    final double top = MediaQuery.of(context).padding.top;
-
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, top + 12, 16, 0),
-      child: FadeSlideIn(
-        offset: const Offset(0, 24),
-        child: AnimatedHeroCard(
-          colors: isDark
-              ? const [Color(0xFF3A2D26), Color(0xFF2A211C)]
-              : const [Color(0xFFAD8B73), Color(0xFFC4A58C)],
-          borderRadius: 30,
-          padding: const EdgeInsets.fromLTRB(20, 26, 20, 22),
-          shadowColor: AppTheme.primaryBrown,
-          shadowOpacity: 0.3,
-          child: Column(
-            children: [
-              Floating(
-                amplitude: 3,
-                duration: const Duration(milliseconds: 3600),
-                child: _SpinRingAvatar(photoUrl: user?.photoURL),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                username,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 23,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                email,
-                style: TextStyle(
-                  color: Colors.white.withOpacity(0.88),
-                  fontSize: 13.5,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.22),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.white.withOpacity(0.3)),
-                ),
-                child: Text(
-                  role.toUpperCase(),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.3,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              PressScale(
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            EditProfileScreen(username: username, role: role),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.edit_rounded, size: 16),
-                  label: Text(
-                    localizationService.translate('edit_profile'),
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold, fontSize: 13),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: AppTheme.darkBrown,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 24, vertical: 11),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _sectionLabel(BuildContext context, String text, int delayMs) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    return FadeSlideIn(
-      delay: Duration(milliseconds: delayMs),
-      offset: const Offset(-20, 0),
-      child: Row(
+  Widget _statItem(IconData icon, Color color, String value, String label) {
+    return Expanded(
+      child: Column(
         children: [
           Container(
-            width: 4,
-            height: 16,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
-              color: AppTheme.primaryBrown,
-              borderRadius: BorderRadius.circular(4),
+              color: color.withOpacity(_dark ? 0.2 : 0.13),
+              borderRadius: BorderRadius.circular(12),
             ),
+            child: Icon(icon, color: color, size: 20),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(height: 8),
           Text(
-            text,
+            value,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 17,
               fontWeight: FontWeight.w800,
-              letterSpacing: 1.1,
-              color: isDark ? Colors.grey.shade400 : AppTheme.textMuted,
+              color: _ink,
             ),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Container(
-              height: 1,
-              color: AppTheme.primaryBrown.withOpacity(0.18),
-            ),
-          ),
+          const SizedBox(height: 2),
+          Text(label, style: TextStyle(fontSize: 11.5, color: _muted)),
         ],
       ),
     );
   }
 
-  Widget _buildStatsSection(BuildContext context) {
-    return SoftCard(
-      accent: AppTheme.primaryBrown,
-      radius: 22,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
-      child: Row(
-        children: [
-          Expanded(
-            child: _buildStatItem(context, 'Materi', 12, '', Icons.menu_book_rounded, kAccentPalette[0]),
-          ),
-          Expanded(
-            child: _buildStatItem(context, 'Lab', 8, '', Icons.science_rounded, kAccentPalette[1]),
-          ),
-          Expanded(
-            child: _buildStatItem(context, 'Jam', 14, 'h', Icons.timer_rounded, kAccentPalette[2]),
-          ),
-          Expanded(
-            child: _buildStatItem(context, 'XP', 850, '', Icons.bolt_rounded, kAccentPalette[4]),
-          ),
-        ],
-      ),
-    );
+  Widget _statDivider() {
+    return Container(height: 46, width: 1, color: _muted.withOpacity(0.18));
   }
 
-  Widget _buildStatItem(
-    BuildContext context,
-    String label,
-    int value,
-    String suffix,
-    IconData icon,
-    Color accent,
-  ) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    return Column(
-      children: [
-        AccentChip(icon: icon, accent: accent, size: 36),
-        const SizedBox(height: 8),
-        CountUpText(
-          value: value,
-          suffix: suffix,
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            color: isDark ? Colors.white : AppTheme.textDark,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 11.5, color: AppTheme.textMuted),
-        ),
-      ],
-    );
-  }
+  // ---------------------------------------------------------------------------
+  // Pencapaian (dihitung dari progres asli)
+  // ---------------------------------------------------------------------------
 
-  Widget _buildAchievementsSection(BuildContext context) {
-    final badges = <_BadgeData>[
-      _BadgeData('Network Beginner', Icons.lan_rounded, kAccentPalette[0], true),
-      _BadgeData('First Lesson', Icons.school_rounded, kAccentPalette[3], true),
-      _BadgeData('Subnet Master', Icons.calculate_rounded, kAccentPalette[1], false),
-      _BadgeData('Lab Explorer', Icons.science_rounded, kAccentPalette[2], true),
-      _BadgeData('7 Day Streak', Icons.local_fire_department_rounded, kAccentPalette[5], false),
-    ];
+  Widget _buildAchievements() {
+    return FutureBuilder<_ProfileData>(
+      future: _data,
+      builder: (context, snapshot) {
+        final d = snapshot.data;
+        final badges = d?.badges ?? const <_Badge>[];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sectionLabel(context, 'PENCAPAIAN', 350),
-        const SizedBox(height: 12),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          child: Row(
-            children: [
-              for (int i = 0; i < badges.length; i++)
-                _buildBadge(context, badges[i], i),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildBadge(BuildContext context, _BadgeData b, int index) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    return FadeSlideIn(
-      delay: Duration(milliseconds: 420 + index * 80),
-      offset: const Offset(30, 0),
-      scaleFrom: 0.9,
-      child: Opacity(
-        opacity: b.unlocked ? 1.0 : 0.6,
-        child: Container(
-          width: 104,
-          margin: const EdgeInsets.only(right: 12),
-          child: SoftCard(
-            accent: b.unlocked ? b.color : AppTheme.textMuted,
-            highlighted: b.unlocked,
-            radius: 20,
-            padding: const EdgeInsets.fromLTRB(10, 14, 10, 12),
-            child: Column(
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                b.unlocked
-                    ? Floating(
-                        amplitude: 2.5,
-                        duration: Duration(milliseconds: 2600 + index * 300),
-                        child: AccentChip(icon: b.icon, accent: b.color, size: 46),
-                      )
-                    : const AccentChip(
-                        icon: Icons.lock_outline_rounded,
-                        accent: AppTheme.textMuted,
-                        size: 46,
-                      ),
-                const SizedBox(height: 10),
+                _sectionTitle(localizationService.translate('achievements')),
                 Text(
-                  b.label,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    height: 1.2,
-                    fontWeight: FontWeight.bold,
-                    color: b.unlocked
-                        ? (isDark ? Colors.white : AppTheme.textDark)
-                        : AppTheme.textMuted,
+                  '${d?.unlocked ?? 0}/${badges.isEmpty ? 5 : badges.length}',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: _brown,
                   ),
                 ),
               ],
             ),
-          ),
-        ),
-      ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 142,
+              child: ListView.separated(
+                padding: EdgeInsets.zero,
+                scrollDirection: Axis.horizontal,
+                itemCount: badges.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 10),
+                itemBuilder: (context, i) => _badgeCard(badges[i]),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
-  Widget _buildMenuSection(BuildContext context) {
-    final items = <_MenuData>[
-      _MenuData(Icons.person_outline_rounded, localizationService.translate('edit_profile'), () {
-        Navigator.push(context, MaterialPageRoute(builder: (context) => EditProfileScreen(username: username, role: role)));
-      }),
-      _MenuData(Icons.trending_up_rounded, localizationService.translate('learning_progress'), () {
-        Navigator.push(context, MaterialPageRoute(builder: (context) => const ProgresScreen()));
-      }),
-      _MenuData(Icons.settings_outlined, localizationService.translate('settings'), () {
-        Navigator.push(context, MaterialPageRoute(builder: (context) => const SettingsScreen()));
-      }),
-      _MenuData(Icons.help_outline_rounded, localizationService.translate('help'), () {
-        Navigator.push(context, MaterialPageRoute(builder: (context) => const HelpSupportScreen()));
-      }),
-      _MenuData(Icons.info_outline_rounded, localizationService.translate('about_netropia'), () {
-        Navigator.push(context, MaterialPageRoute(builder: (context) => const AboutAppScreen()));
-      }),
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sectionLabel(context, 'AKUN & PENGATURAN', 600),
-        const SizedBox(height: 12),
-        FadeSlideIn(
-          delay: const Duration(milliseconds: 650),
-          offset: const Offset(0, 24),
-          child: SoftCard(
-            accent: AppTheme.primaryBrown,
-            radius: 22,
-            padding: EdgeInsets.zero,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(22),
-              child: Column(
-                children: [
-                  for (int i = 0; i < items.length; i++) ...[
-                    _buildMenuItem(context, items[i], i),
-                    if (i < items.length - 1)
-                      Divider(
-                        height: 1,
-                        indent: 66,
-                        endIndent: 16,
-                        color: AppTheme.primaryBrown.withOpacity(0.14),
-                      ),
-                  ],
-                ],
+  Widget _badgeCard(_Badge b) {
+    final on = b.unlocked;
+    return Container(
+      width: 118,
+      padding: const EdgeInsets.fromLTRB(10, 14, 10, 10),
+      decoration: BoxDecoration(
+        color: on
+            ? Theme.of(context).cardColor
+            : _muted.withOpacity(_dark ? 0.12 : 0.1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: on ? b.color.withOpacity(0.45) : Colors.transparent,
+          width: 1.5,
+        ),
+        boxShadow: on
+            ? [
+                BoxShadow(
+                  color: b.color.withOpacity(0.16),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : null,
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: on ? b.color.withOpacity(0.15) : Colors.transparent,
+            ),
+            child: Icon(
+              on ? b.icon : Icons.lock_outline_rounded,
+              color: on ? b.color : _muted.withOpacity(0.7),
+              size: 26,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            b.label,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w800,
+              color: on ? _ink : _muted,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Expanded(
+            child: Text(
+              on ? (_en ? 'Unlocked' : 'Terbuka') : b.hint,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 10,
+                height: 1.25,
+                fontWeight: on ? FontWeight.w700 : FontWeight.w400,
+                color: on ? b.color : _muted,
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  Widget _buildMenuItem(BuildContext context, _MenuData item, int index) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color accent = kAccentPalette[index % kAccentPalette.length];
-    return PressScale(
-      pressedScale: 0.98,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: item.onTap,
-          splashColor: accent.withOpacity(0.12),
-          highlightColor: accent.withOpacity(0.05),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                AccentChip(icon: item.icon, accent: accent, size: 38),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Text(
-                    item.title,
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white : AppTheme.textDark,
-                    ),
+  // ---------------------------------------------------------------------------
+  // Menu akun
+  // ---------------------------------------------------------------------------
+
+  Widget _buildMenu() {
+    final items = <List<dynamic>>[
+      [
+        Icons.person_outline_rounded,
+        const Color(0xFFAD8B73),
+        localizationService.translate('edit_profile'),
+        () => _go(EditProfileScreen(
+              username: widget.username,
+              role: widget.role,
+            )),
+      ],
+      [
+        Icons.trending_up_rounded,
+        const Color(0xFF2E7D32),
+        localizationService.translate('learning_progress'),
+        () => _go(const ProgresScreen()),
+      ],
+      [
+        Icons.settings_outlined,
+        const Color(0xFF0277BD),
+        localizationService.translate('settings'),
+        () => _go(const SettingsScreen()),
+      ],
+      [
+        Icons.help_outline_rounded,
+        const Color(0xFFE65100),
+        localizationService.translate('help'),
+        () => _go(const HelpSupportScreen()),
+      ],
+      [
+        Icons.info_outline_rounded,
+        const Color(0xFF7B1FA2),
+        localizationService.translate('about_netropia'),
+        () => _go(const AboutAppScreen()),
+      ],
+    ];
+
+    return Container(
+      decoration: _cardDecoration(22),
+      child: Column(
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            _menuItem(
+              items[i][0] as IconData,
+              items[i][1] as Color,
+              items[i][2] as String,
+              items[i][3] as VoidCallback,
+              first: i == 0,
+              last: i == items.length - 1,
+            ),
+            if (i < items.length - 1)
+              Divider(
+                height: 1,
+                indent: 68,
+                endIndent: 16,
+                color: _muted.withOpacity(0.15),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _menuItem(
+    IconData icon,
+    Color color,
+    String title,
+    VoidCallback onTap, {
+    required bool first,
+    required bool last,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(first ? 22 : 0),
+        bottom: Radius.circular(last ? 22 : 0),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: color.withOpacity(_dark ? 0.2 : 0.13),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: color, size: 21),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    color: _ink,
                   ),
                 ),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 22,
-                  color: accent.withOpacity(0.7),
-                ),
-              ],
-            ),
+              ),
+              Icon(Icons.chevron_right_rounded, size: 22, color: _muted),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _buildTeacherAwardsSection(BuildContext context) {
+  // ---------------------------------------------------------------------------
+  // Apresiasi dari guru (logika Firestore tidak berubah)
+  // ---------------------------------------------------------------------------
+
+  Widget _buildTeacherAwards() {
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return const SizedBox();
+    if (user == null) return const SizedBox.shrink();
 
     return StreamBuilder<DocumentSnapshot>(
-      stream: FirebaseFirestore.instance.collection('users').doc(user.uid).snapshots(),
+      stream:
+          FirebaseFirestore.instance.collection('users').doc(user.uid).snapshots(),
       builder: (context, snapshot) {
-        if (!snapshot.hasData) return const SizedBox();
+        if (!snapshot.hasData) return const SizedBox.shrink();
         final data = snapshot.data?.data() as Map<String, dynamic>?;
         final awards = (data?['awards'] as List<dynamic>?) ?? [];
+        if (awards.isEmpty) return const SizedBox.shrink();
 
-        if (awards.isEmpty) return const SizedBox();
-
-        return FadeSlideIn(
-          delay: const Duration(milliseconds: 300),
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 22),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _sectionLabel(context, 'APRESIASI & BINTANG DARI GURU ⭐', 300),
+              _sectionTitle(_en ? 'Stars from your teacher' : 'Bintang dari guru'),
               const SizedBox(height: 12),
-              SoftCard(
-                accent: AppTheme.accentAmber,
-                radius: 22,
-                padding: const EdgeInsets.all(16),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+                decoration: BoxDecoration(
+                  color: _dark
+                      ? Colors.amber.withOpacity(0.12)
+                      : const Color(0xFFFFF4D6),
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: Colors.amber.shade300),
+                ),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: awards.map((award) {
-                    final badge = award['badge']?.toString() ?? '⭐ Bintang Apresiasi';
+                    final badge =
+                        award['badge']?.toString() ?? '⭐ Bintang Apresiasi';
                     final guruName = award['guruName']?.toString() ?? 'Guru';
                     final catatan = award['catatan']?.toString() ?? '';
 
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 10),
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Pulse(
-                            minScale: 0.92,
-                            maxScale: 1.12,
-                            child: AccentChip(
-                              icon: Icons.star_rounded,
-                              accent: AppTheme.accentAmber,
-                              size: 38,
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: const BoxDecoration(
+                              color: Colors.amber,
+                              shape: BoxShape.circle,
                             ),
+                            child: const Icon(Icons.star_rounded,
+                                color: Colors.white, size: 20),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -480,17 +767,29 @@ class ProfileScreen extends StatelessWidget {
                               children: [
                                 Text(
                                   badge,
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: AppTheme.textDark),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 14,
+                                    color: _dark
+                                        ? Colors.amber.shade200
+                                        : const Color(0xFF5C3D2E),
+                                  ),
                                 ),
+                                const SizedBox(height: 2),
                                 Text(
                                   'Diberikan oleh: $guruName',
-                                  style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                                  style: TextStyle(fontSize: 11.5, color: _muted),
                                 ),
                                 if (catatan.isNotEmpty) ...[
-                                  const SizedBox(height: 3),
+                                  const SizedBox(height: 4),
                                   Text(
                                     '"$catatan"',
-                                    style: const TextStyle(fontSize: 11.5, fontStyle: FontStyle.italic, color: AppTheme.textDark),
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontStyle: FontStyle.italic,
+                                      height: 1.4,
+                                      color: _dark ? Colors.white70 : Colors.black87,
+                                    ),
                                   ),
                                 ],
                               ],
@@ -502,129 +801,10 @@ class ProfileScreen extends StatelessWidget {
                   }).toList(),
                 ),
               ),
-              const SizedBox(height: 22),
             ],
           ),
         );
       },
-    );
-  }
-}
-
-class _BadgeData {
-  final String label;
-  final IconData icon;
-  final Color color;
-  final bool unlocked;
-
-  _BadgeData(this.label, this.icon, this.color, this.unlocked);
-}
-
-class _MenuData {
-  final IconData icon;
-  final String title;
-  final VoidCallback onTap;
-
-  _MenuData(this.icon, this.title, this.onTap);
-}
-
-/// Foto profil dengan cincin gradien yang berputar pelan + lencana edit.
-class _SpinRingAvatar extends StatefulWidget {
-  const _SpinRingAvatar({required this.photoUrl});
-
-  final String? photoUrl;
-
-  @override
-  State<_SpinRingAvatar> createState() => _SpinRingAvatarState();
-}
-
-class _SpinRingAvatarState extends State<_SpinRingAvatar>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller =
-        AnimationController(vsync: this, duration: const Duration(seconds: 7));
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.of(context).disableAnimations) {
-      _controller.stop();
-    } else if (!_controller.isAnimating) {
-      _controller.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            return Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: SweepGradient(
-                  colors: const [
-                    Colors.white,
-                    Color(0x55FFFFFF),
-                    Color(0xFFFFE0C2),
-                    Color(0x55FFFFFF),
-                    Colors.white,
-                  ],
-                  transform: GradientRotation(_controller.value * 6.2831853),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.12),
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: child,
-            );
-          },
-          child: CircleAvatar(
-            radius: 46,
-            backgroundColor: Colors.white,
-            backgroundImage: widget.photoUrl != null
-                ? NetworkImage(widget.photoUrl!)
-                : null,
-            child: widget.photoUrl == null
-                ? const Icon(Icons.person_rounded,
-                    size: 56, color: AppTheme.primaryBrown)
-                : null,
-          ),
-        ),
-        Positioned(
-          bottom: 2,
-          right: 2,
-          child: Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: const LinearGradient(
-                colors: [Color(0xFFE0A24A), AppTheme.accentAmber],
-              ),
-              border: Border.all(color: Colors.white, width: 2),
-            ),
-            child: const Icon(Icons.edit_rounded, size: 13, color: Colors.white),
-          ),
-        ),
-      ],
     );
   }
 }

@@ -26,6 +26,7 @@ dependencies:
   url_launcher: ^6.3.2
   pdf: ^3.13.1
   printing: ^5.15.1
+  pdfx: ^2.11.1
   firebase_ai: ^4.0.0
   flutter_markdown: ^0.7.7+1
   flutter_local_notifications: ^17.2.1

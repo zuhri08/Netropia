@@ -1,4 +1,7 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:printing/printing.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animated_pressable.dart';
 import 'pdf_flipbook_reader_screen.dart';
@@ -282,18 +285,44 @@ class _EbookListScreenState extends State<EbookListScreen> {
     );
   }
 
+  (IconData, List<Color>) _getCoverTheme(String title) {
+    final lower = title.toLowerCase();
+    if (lower.contains('jaringan dasar')) {
+      return (Icons.lan_rounded, const [Color(0xFF00897B), Color(0xFF004D40)]);
+    } else if (lower.contains('perakitan komputer')) {
+      return (Icons.developer_board_rounded, const [Color(0xFF2E7D32), Color(0xFF1B5E20)]);
+    } else if (lower.contains('sistem operasi jaringan')) {
+      return (Icons.dns_rounded, const [Color(0xFF006064), Color(0xFF00363A)]);
+    } else if (lower.contains('sistem operasi')) {
+      return (Icons.terminal_rounded, const [Color(0xFF4A148C), Color(0xFF311B92)]);
+    } else if (lower.contains('pemrograman web')) {
+      return (Icons.code_rounded, const [Color(0xFFE65100), Color(0xFFBF360C)]);
+    } else if (lower.contains('simulasi digital')) {
+      return (Icons.devices_other_rounded, const [Color(0xFF1565C0), Color(0xFF0D47A1)]);
+    } else if (lower.contains('basis data')) {
+      return (Icons.dataset_rounded, const [Color(0xFF880E4F), Color(0xFF4A148C)]);
+    } else if (lower.contains('desain grafis')) {
+      return (Icons.palette_rounded, const [Color(0xFFAD1457), Color(0xFF6A1B9A)]);
+    } else if (lower.contains('desain multimedia')) {
+      return (Icons.movie_filter_rounded, const [Color(0xFF6A1B9A), Color(0xFF4A148C)]);
+    }
+    return (Icons.menu_book_rounded, const [AppTheme.primaryBrown, AppTheme.darkBrown]);
+  }
+
   Widget _buildEbookCard(BuildContext context, bool isDark, Map<String, String> ebook) {
+    final theme = _getCoverTheme(ebook['title']!);
+
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: isDark ? Colors.white.withOpacity(0.08) : AppTheme.borderCream,
+          color: isDark ? Colors.white.withValues(alpha: 0.08) : AppTheme.borderCream,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.2 : 0.04),
+            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -303,36 +332,11 @@ class _EbookListScreenState extends State<EbookListScreen> {
         padding: const EdgeInsets.all(14),
         child: Row(
           children: [
-            // Book Cover Badge
-            Container(
-              width: 58,
-              height: 76,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppTheme.primaryBrown, AppTheme.darkBrown],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTheme.primaryBrown.withOpacity(0.3),
-                    blurRadius: 8,
-                    offset: const Offset(2, 4),
-                  ),
-                ],
-              ),
-              child: const Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.menu_book_rounded, color: Colors.white, size: 28),
-                  SizedBox(height: 4),
-                  Text(
-                    'PDF',
-                    style: TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
+            // Dynamic Sampul Asli PDF dengan Fallback Tema Unik per Mapel
+            _PdfCoverThumbnail(
+              assetPath: ebook['asset']!,
+              fallbackIcon: theme.$1,
+              gradientColors: theme.$2,
             ),
             const SizedBox(width: 14),
 
@@ -420,6 +424,150 @@ class _EbookListScreenState extends State<EbookListScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────── Widget Render Sampul Asli E-Book ───────────────────────────
+final Map<String, Uint8List> _coverCache = {};
+
+class _PdfCoverThumbnail extends StatefulWidget {
+  final String assetPath;
+  final IconData fallbackIcon;
+  final List<Color> gradientColors;
+
+  const _PdfCoverThumbnail({
+    required this.assetPath,
+    required this.fallbackIcon,
+    required this.gradientColors,
+  });
+
+  @override
+  State<_PdfCoverThumbnail> createState() => _PdfCoverThumbnailState();
+}
+
+class _PdfCoverThumbnailState extends State<_PdfCoverThumbnail> {
+  Uint8List? _coverBytes;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCover();
+  }
+
+  Future<void> _loadCover() async {
+    if (_coverCache.containsKey(widget.assetPath)) {
+      if (mounted) {
+        setState(() {
+          _coverBytes = _coverCache[widget.assetPath];
+          _loading = false;
+        });
+      }
+      return;
+    }
+
+    try {
+      final ByteData data = await rootBundle.load(widget.assetPath);
+      final Uint8List bytes = data.buffer.asUint8List();
+
+      await for (final page in Printing.raster(bytes, pages: [0], dpi: 100)) {
+        final imageBytes = await page.toPng();
+        _coverCache[widget.assetPath] = imageBytes;
+        if (mounted) {
+          setState(() {
+            _coverBytes = imageBytes;
+            _loading = false;
+          });
+        }
+        return;
+      }
+    } catch (e) {
+      debugPrint('Gagal memuat sampul PDF ${widget.assetPath}: $e');
+    }
+
+    if (mounted) {
+      setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_coverBytes != null) {
+      return Container(
+        width: 60,
+        height: 82,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: widget.gradientColors.first.withValues(alpha: 0.35),
+              blurRadius: 10,
+              offset: const Offset(2, 4),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.memory(
+            _coverBytes!,
+            fit: BoxFit.cover,
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      width: 60,
+      height: 82,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: widget.gradientColors,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: widget.gradientColors.first.withValues(alpha: 0.35),
+            blurRadius: 10,
+            offset: const Offset(2, 4),
+          ),
+        ],
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (_loading)
+            SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation<Color>(Colors.white.withValues(alpha: 0.8)),
+              ),
+            )
+          else
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(widget.fallbackIcon, color: Colors.white, size: 26),
+                const SizedBox(height: 4),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                  decoration: BoxDecoration(
+                    color: Colors.black26,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: const Text(
+                    'E-BOOK',
+                    style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                  ),
+                ),
+              ],
+            ),
+        ],
       ),
     );
   }
