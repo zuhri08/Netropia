@@ -312,13 +312,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.all(7),
+                              width: 34,
+                              height: 34,
+                              padding: const EdgeInsets.all(2),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
-                                borderRadius: BorderRadius.circular(12),
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(10),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.12),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
                               ),
-                              child: const Icon(Icons.school_rounded,
-                                  size: 22, color: Colors.white),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: Image.asset(
+                                  'assets/icon/app_icon.png',
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
                             ),
                             const SizedBox(width: 10),
                             Text(
