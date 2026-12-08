@@ -75,7 +75,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   static const Color _brownLight = Color(0xFFC9A68C);
 
   static const Map<String, String> _moduleTitles = {
-    'k3': 'K3LH',
+    'k3': 'Materi',
     'komponen_komputer': 'Komponen Komputer',
     'perangkat_jaringan': 'Perangkat Jaringan',
     'dasar_jaringan': 'Dasar Jaringan',
