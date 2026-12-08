@@ -59,9 +59,9 @@ Widget buildDashboardHeroBanner(BuildContext context, VoidCallback onOpenMateri)
             color: Colors.white.withValues(alpha: 0.22),
             borderRadius: BorderRadius.circular(20),
           ),
-          child: const Text(
-            '6 MODUL UTAMA • PEMBELAJARAN TKJ',
-            style: TextStyle(
+          child: Text(
+            localizationService.translate('modul_pembelajaran_tkj'),
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 10,
               fontWeight: FontWeight.bold,
@@ -89,22 +89,22 @@ Widget buildDashboardHeroBanner(BuildContext context, VoidCallback onOpenMateri)
               ),
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Materi Pembelajaran TKJ',
-                    style: TextStyle(
+                    localizationService.translate('hero_materi_title'),
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  SizedBox(height: 2),
+                  const SizedBox(height: 2),
                   Text(
-                    'Pelajari konsep jaringan & perakitan PC',
-                    style: TextStyle(
+                    localizationService.translate('hero_materi_sub'),
+                    style: const TextStyle(
                       color: Colors.white70,
                       fontSize: 12,
                     ),
@@ -124,9 +124,9 @@ Widget buildDashboardHeroBanner(BuildContext context, VoidCallback onOpenMateri)
               Icons.play_circle_fill_rounded,
               size: 20,
             ),
-            label: const Text(
-              'Materi Pembelajaran TKJ',
-              style: TextStyle(
+            label: Text(
+              localizationService.translate('start_learning'),
+              style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 13.5,
               ),

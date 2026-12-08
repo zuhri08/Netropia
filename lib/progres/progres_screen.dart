@@ -158,11 +158,11 @@ class ProgresScreenState extends State<ProgresScreen> with SingleTickerProviderS
   }
 
   String get _userLevel {
-    if (_overallProgress >= 90) return 'Master Netropia';
-    if (_overallProgress >= 65) return 'Spesialis Jaringan';
-    if (_overallProgress >= 35) return 'Teknisi Muda';
-    if (_overallProgress >= 10) return 'Siswa Siswi TKJ';
-    return 'Pemula TKJ';
+    if (_overallProgress >= 90) return localizationService.translate('level_master');
+    if (_overallProgress >= 65) return localizationService.translate('level_specialist');
+    if (_overallProgress >= 35) return localizationService.translate('level_technician');
+    if (_overallProgress >= 10) return localizationService.translate('level_student');
+    return localizationService.translate('level_beginner');
   }
 
   IconData get _levelIcon {

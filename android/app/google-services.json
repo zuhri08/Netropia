@@ -1,26 +1,44 @@
 {
   "project_info": {
-    "project_number": "641151113525",
-    "project_id": "netropia-tkj",
-    "storage_bucket": "netropia-tkj.firebasestorage.app"
+    "project_number": "401891419702",
+    "project_id": "taniyuk-dd4d2",
+    "storage_bucket": "taniyuk-dd4d2.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:641151113525:android:b4024247b84383b6e8147c",
+        "mobilesdk_app_id": "1:401891419702:android:cacdfbc5b145a6a84b5a97",
         "android_client_info": {
-          "package_name": "com.example.netropia"
+          "package_name": "com.TaniYuk"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "401891419702-k8a77tq3rnm44e0tujr3d1d4b389q073.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.TaniYuk",
+            "certificate_hash": "2fd2521f6f99c73cb373361aae2397cc15ab5f7d"
+          }
+        },
+        {
+          "client_id": "401891419702-3d4oneq458g7doua0n610kpjjeui3rm4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyBseGwZ2jVs89y6en7DSunBiAJKN49nqdE"
+          "current_key": "AIzaSyDcI_wP5WddNVwZ2UXiCfBayXcumciHOoM"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "401891419702-3d4oneq458g7doua0n610kpjjeui3rm4.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

@@ -230,7 +230,7 @@ class _SubnetCalculatorScreenState extends State<SubnetCalculatorScreen> {
         return Scaffold(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           appBar: AppBar(
-            title: const Text('Kalkulator Subnet', style: TextStyle(fontWeight: FontWeight.bold)),
+            title: Text(localizationService.isEnglish ? 'Subnet Calculator' : 'Kalkulator Subnet', style: const TextStyle(fontWeight: FontWeight.bold)),
             backgroundColor: AppTheme.primaryBrown,
             foregroundColor: Colors.white,
             elevation: 0,
@@ -283,14 +283,16 @@ class _SubnetCalculatorScreenState extends State<SubnetCalculatorScreen> {
             child: const Icon(Icons.calculate_rounded, color: Colors.white, size: 32),
           ),
           const SizedBox(height: 14),
-          const Text(
-            'Kalkulator Subnet',
-            style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
+          Text(
+            localizationService.isEnglish ? 'Subnet Calculator' : 'Kalkulator Subnet',
+            style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Hitung Network Address, Broadcast, Subnet Mask, Host Range, dan informasi lengkap jaringan IPv4.',
-            style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
+          Text(
+            localizationService.isEnglish
+                ? 'Calculate Network Address, Broadcast, Subnet Mask, Host Range, and full IPv4 network info.'
+                : 'Hitung Network Address, Broadcast, Subnet Mask, Host Range, dan informasi lengkap jaringan IPv4.',
+            style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
           ),
         ],
       ),
@@ -310,7 +312,7 @@ class _SubnetCalculatorScreenState extends State<SubnetCalculatorScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Masukkan Data Jaringan',
+            localizationService.isEnglish ? 'Enter Network Data' : 'Masukkan Data Jaringan',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -318,9 +320,9 @@ class _SubnetCalculatorScreenState extends State<SubnetCalculatorScreen> {
             ),
           ),
           const SizedBox(height: 2),
-          const Text(
-            'Masukkan IP Address dan nilai CIDR.',
-            style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
+          Text(
+            localizationService.isEnglish ? 'Enter IP Address and CIDR prefix.' : 'Masukkan IP Address dan nilai CIDR.',
+            style: const TextStyle(color: AppTheme.textMuted, fontSize: 12),
           ),
           const SizedBox(height: 16),
           const Text('IP Address', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5, color: AppTheme.textMuted)),
@@ -358,7 +360,10 @@ class _SubnetCalculatorScreenState extends State<SubnetCalculatorScreen> {
             child: ElevatedButton.icon(
               onPressed: _calculateSubnet,
               icon: const Icon(Icons.calculate_rounded),
-              label: const Text('Hitung Subnet', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+              label: Text(
+                localizationService.isEnglish ? 'Calculate Subnet' : 'Hitung Subnet',
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryBrown,
                 foregroundColor: Colors.white,

@@ -25,33 +25,33 @@ class MateriScreen extends StatelessWidget {
       builder: (context, child) {
         final List<Map<String, dynamic>> materi = [
           {
-            'title': 'K3',
-            'subtitle': 'Keselamatan dan kesehatan kerja di bidang TKJ',
+            'title': localizationService.translate('materi_k3_title'),
+            'subtitle': localizationService.translate('materi_k3_sub'),
             'screen': const K3Screen(),
           },
           {
-            'title': 'Komponen Komputer',
-            'subtitle': 'Mengenal komponen utama komputer',
+            'title': localizationService.translate('materi_komponen_title'),
+            'subtitle': localizationService.translate('materi_komponen_sub'),
             'screen': const KomponenKomputerScreen(),
           },
           {
-            'title': 'Perangkat Jaringan',
-            'subtitle': 'Mengenal perangkat yang digunakan dalam jaringan',
+            'title': localizationService.translate('materi_perangkat_title'),
+            'subtitle': localizationService.translate('materi_perangkat_sub'),
             'screen': const PerangkatJaringanScreen(),
           },
           {
-            'title': 'Dasar Jaringan',
-            'subtitle': 'Konsep dasar jaringan komputer',
+            'title': localizationService.translate('materi_dasar_title'),
+            'subtitle': localizationService.translate('materi_dasar_sub'),
             'screen': const DasarJaringanScreen(),
           },
           {
-            'title': 'IP Address',
-            'subtitle': 'Memahami alamat dan konfigurasi IP',
+            'title': localizationService.translate('materi_ip_title'),
+            'subtitle': localizationService.translate('materi_ip_sub'),
             'screen': const IpAddressScreen(),
           },
           {
-            'title': 'Kabel Jaringan',
-            'subtitle': 'Mengenal jenis dan penggunaan kabel jaringan',
+            'title': localizationService.translate('materi_kabel_title'),
+            'subtitle': localizationService.translate('materi_kabel_sub'),
             'screen': const KabelJaringanScreen(),
           },
         ];
